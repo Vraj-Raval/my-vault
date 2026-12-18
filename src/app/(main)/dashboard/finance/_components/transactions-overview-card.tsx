@@ -1,149 +1,353 @@
 "use client";
 
-import { CartesianGrid, Line, LineChart, XAxis, YAxis } from "recharts";
+import { useEffect, useState, useTransition } from "react";
 
-import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { type ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
-import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { formatCurrency } from "@/lib/utils";
+import { format } from "date-fns";
 
-const DAY_MS = 24 * 60 * 60 * 1000;
-const weekStart = Date.UTC(2026, 0, 5);
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { Progress } from "@/components/ui/progress";
 
-const chartData = [
-  { date: "2026-01-05T02:24:00Z", expense: 23, income: 38 },
-  { date: "2026-01-05T08:24:00Z", expense: 32 },
-  { date: "2026-01-05T14:52:48Z", expense: 26 },
-  { date: "2026-01-05T21:07:12Z", expense: 39 },
-  { date: "2026-01-06T03:36:00Z", expense: 37 },
-  { date: "2026-01-06T10:04:48Z", expense: 52 },
-  { date: "2026-01-06T16:19:12Z", expense: 15 },
-  { date: "2026-01-06T22:04:48Z", expense: 36 },
-  { date: "2026-01-07T03:50:24Z", expense: 31 },
-  { date: "2026-01-07T09:36:00Z", expense: 45, income: 44 },
-  { date: "2026-01-07T15:21:36Z", expense: 53 },
-  { date: "2026-01-07T21:07:12Z", expense: 40 },
-  { date: "2026-01-08T02:52:48Z", expense: 26 },
-  { date: "2026-01-08T08:24:00Z", expense: 42 },
-  { date: "2026-01-08T13:55:12Z", expense: 47 },
-  { date: "2026-01-08T19:40:48Z", expense: 50 },
-  { date: "2026-01-09T01:12:00Z", expense: 34 },
-  { date: "2026-01-09T06:43:12Z", expense: 53 },
-  { date: "2026-01-09T12:28:48Z", expense: 44 },
-  { date: "2026-01-09T18:00:00Z", expense: 70 },
-  { date: "2026-01-09T23:31:12Z", expense: 50 },
-  { date: "2026-01-10T04:48:00Z", expense: 51 },
-  { date: "2026-01-10T10:04:48Z", expense: 34, income: 54 },
-  { date: "2026-01-10T15:21:36Z", expense: 39 },
-  { date: "2026-01-10T20:38:24Z", expense: 30 },
-  { date: "2026-01-11T01:55:12Z", expense: 50 },
-  { date: "2026-01-11T07:12:00Z", expense: 48 },
-  { date: "2026-01-11T12:28:48Z", expense: 67 },
-  { date: "2026-01-11T17:45:36Z", expense: 33 },
-  { date: "2026-01-11T22:04:48Z", expense: 53, income: 58 },
-].map((item: { date: string; expense: number; income?: number }) => ({
-  date: item.date,
-  expense: item.expense,
-  income: item.income,
-  timestamp: Date.parse(item.date),
-}));
+import { changeMoney } from "./actions";
+import { type Currency, currencies, type Entry, type Kind, kinds, money, summarize } from "./money";
+import { OverviewKpis } from "./overview-kpis";
 
-const weekdayTicks = Array.from({ length: 7 }, (_, index) => weekStart + (index + 0.5) * DAY_MS);
+const labels = { expense: "Expense", income: "Income", budget: "Budget" };
 
-const weekdayFormatter = new Intl.DateTimeFormat("en-US", {
-  timeZone: "UTC",
-  weekday: "long",
-});
+export function TransactionsOverviewCard({ entries }: { entries: Entry[] | null }) {
+  const [month, setMonth] = useState("");
+  const [currency, setCurrency] = useState<Currency>("INR");
+  const [filter, setFilter] = useState("");
+  const [search, setSearch] = useState("");
+  const [editor, setEditor] = useState<{ kind: Kind; entry?: Entry } | null>(null);
+  const [pending, startTransition] = useTransition();
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
 
-const formatWeekday = (value: number) => weekdayFormatter.format(new Date(value));
+  useEffect(() => {
+    setMonth(format(new Date(), "yyyy-MM"));
+  }, []);
 
-const chartDomain = [weekStart, weekStart + 7 * DAY_MS];
-const formatTooltipCurrency = (value: number | string) => formatCurrency(Number(value), { noDecimals: true });
+  if (!entries) {
+    return (
+      <Card>
+        <CardContent role="alert">
+          Could not load Money. <Button onClick={() => location.reload()}>Try again</Button>
+        </CardContent>
+      </Card>
+    );
+  }
+  if (!month) return <p role="status">Loading Money…</p>;
 
-const chartConfig = {
-  expense: {
-    color: "var(--chart-4)",
-    label: "Expense",
-  },
-  income: {
-    color: "var(--chart-2)",
-    label: "Income",
-  },
-} satisfies ChartConfig;
+  const rows = entries.filter((entry) => entry.currency === currency && entry.entry_date.startsWith(month));
+  const totals = summarize(rows);
+  const query = search.trim().toLowerCase();
+  const matches = rows.filter(
+    (row) =>
+      (!filter || row.kind === filter) &&
+      [row.category, row.description, row.entry_date].some((text) => text.toLowerCase().includes(query)),
+  );
+  const spent = new Map<string, number>();
+  for (const row of rows) {
+    const key = row.category.toLowerCase();
+    if (row.kind === "expense") spent.set(key, (spent.get(key) ?? 0) + row.amount_minor);
+  }
+  const categories = [...new Set(entries.map((row) => row.category))].sort();
+  const editing = editor?.entry;
+  const today = format(new Date(), "yyyy-MM-dd");
+  const defaultDate = editing?.entry_date ?? (today.startsWith(month) ? today : month + "-01");
 
-export function TransactionsOverviewCard() {
+  function open(kind: Kind, entry?: Entry) {
+    setError("");
+    setMessage("");
+    setEditor({ kind, entry });
+  }
+
+  function save(command: unknown, date?: string, unit?: Currency) {
+    setError("");
+    setMessage("");
+    startTransition(async () => {
+      try {
+        const failure = await changeMoney(command);
+        if (failure) return setError(failure);
+        if (date && unit) {
+          setCurrency(unit);
+          setMonth(date.slice(0, 7));
+          setFilter("");
+          setSearch("");
+          setEditor(null);
+        }
+        setMessage(date ? "Entry saved." : "Entry deleted.");
+      } catch {
+        setError("Could not confirm the change. Refresh to check your entries.");
+      }
+    });
+  }
+
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="font-normal">Spending Overview</CardTitle>
-        <CardAction>
-          <Select defaultValue="weekly">
-            <SelectTrigger className="w-28" size="sm">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectGroup>
-                <SelectItem value="weekly">Weekly</SelectItem>
-                <SelectItem value="monthly">Monthly</SelectItem>
-                <SelectItem value="yearly">Yearly</SelectItem>
-              </SelectGroup>
-            </SelectContent>
-          </Select>
-        </CardAction>
-      </CardHeader>
-
-      <CardContent>
-        <ChartContainer config={chartConfig} className="h-50 w-full">
-          <LineChart accessibilityLayer data={chartData} margin={{ bottom: 0, left: 0, right: 0, top: 0 }}>
-            <CartesianGrid vertical={false} />
-            <XAxis
-              axisLine={false}
-              dataKey="timestamp"
-              domain={chartDomain}
-              scale="time"
-              tickFormatter={formatWeekday}
-              tickLine={false}
-              tickMargin={10}
-              ticks={weekdayTicks}
-              tick={{ fontSize: 12 }}
-              type="number"
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="font-semibold text-2xl tracking-tight">Money</h1>
+        <div className="flex flex-wrap items-center gap-2">
+          <Input
+            type="month"
+            aria-label="Month"
+            className="w-auto max-w-full"
+            value={month}
+            onChange={(event) => {
+              if (event.target.value) setMonth(event.target.value);
+            }}
+          />
+          <NativeSelect
+            aria-label="Display currency"
+            value={currency}
+            onChange={(event) => setCurrency(event.target.value as Currency)}
+          >
+            {currencies.map((unit) => (
+              <NativeSelectOption key={unit} value={unit}>
+                {unit}
+              </NativeSelectOption>
+            ))}
+          </NativeSelect>
+          <Button asChild variant="outline">
+            <a href="/dashboard/export" download>
+              Export data
+            </a>
+          </Button>
+        </div>
+      </div>
+      <OverviewKpis totals={totals.length ? totals : [{ month, currency, income: 0, expense: 0 }]} />
+      <div className="flex flex-wrap gap-2">
+        <Button disabled={pending} onClick={() => open("expense")}>
+          Add expense
+        </Button>
+        <Button disabled={pending} variant="outline" onClick={() => open("income")}>
+          Add income
+        </Button>
+        <Button disabled={pending} variant="outline" onClick={() => open("budget")}>
+          Set budget
+        </Button>
+      </div>
+      <p role="status" className="text-muted-foreground text-sm empty:hidden">
+        {pending ? "Saving…" : message}
+      </p>
+      {!editor && error && (
+        <p role="alert" className="text-destructive">
+          {error}
+        </p>
+      )}
+      <Card>
+        <CardHeader>
+          <CardTitle>Monthly entries · {matches.length}</CardTitle>
+          <CardDescription>Budget limits track expenses with the same category and currency.</CardDescription>
+          <div className="flex flex-wrap gap-2 pt-2">
+            <Input
+              type="search"
+              aria-label="Search entries"
+              className="min-w-40 flex-1"
+              placeholder="Search category, description or date"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
             />
-            <YAxis hide axisLine={false} tickLine={false} tickMargin={10} tick={{ fontSize: 12 }} />
-            <ChartTooltip
-              cursor={false}
-              content={({ active, payload, label }) => (
-                <ChartTooltipContent
-                  active={active}
-                  hideLabel
-                  label={label}
-                  payload={payload?.map((item) => ({
-                    ...item,
-                    value: typeof item.value === "number" ? formatTooltipCurrency(item.value) : item.value,
-                  }))}
-                />
-              )}
-            />
-            <Line
-              connectNulls
-              dataKey="income"
-              dot={false}
-              stroke="var(--color-income)"
-              strokeDasharray="5 5"
-              strokeLinecap="round"
-              strokeWidth={1}
-              type="linear"
-            />
-            <Line
-              dataKey="expense"
-              dot={false}
-              stroke="var(--color-expense)"
-              strokeLinecap="round"
-              strokeWidth={3}
-              type="linear"
-            />
-          </LineChart>
-        </ChartContainer>
-      </CardContent>
-    </Card>
+            <NativeSelect aria-label="Entry type" value={filter} onChange={(event) => setFilter(event.target.value)}>
+              <NativeSelectOption value="">All entries</NativeSelectOption>
+              {kinds.map((kind) => (
+                <NativeSelectOption key={kind} value={kind}>
+                  {labels[kind]}
+                </NativeSelectOption>
+              ))}
+            </NativeSelect>
+          </div>
+        </CardHeader>
+        <CardContent className="divide-y">
+          {!matches.length && (
+            <p className="text-muted-foreground">
+              {rows.length ? "No matching entries." : `No ${currency} entries for this month.`}
+            </p>
+          )}
+          {matches.map((row) => {
+            const used = spent.get(row.category.toLowerCase()) ?? 0;
+            const left = row.amount_minor - used;
+            return (
+              <div key={row.id} className="space-y-2 py-3 first:pt-0 last:pb-0">
+                <div className="flex flex-wrap items-center gap-3">
+                  <div className="min-w-32 flex-1 wrap-anywhere">
+                    <p className="font-medium">{row.category}</p>
+                    <p className="text-muted-foreground text-xs">
+                      {labels[row.kind]} · {row.kind === "budget" ? month : row.entry_date}
+                    </p>
+                    {row.description && <p className="mt-1 text-muted-foreground">{row.description}</p>}
+                  </div>
+                  <span className="font-medium tabular-nums">{money(row.amount_minor, currency)}</span>
+                  <div className="flex gap-1">
+                    <Button size="sm" variant="outline" disabled={pending} onClick={() => open(row.kind, row)}>
+                      Edit
+                    </Button>
+                    <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                        <Button size="sm" variant="ghost" disabled={pending}>
+                          Delete
+                        </Button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>Delete {row.kind}?</AlertDialogTitle>
+                          <AlertDialogDescription className="wrap-anywhere">
+                            This permanently removes {row.category} · {money(row.amount_minor, currency)}.
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>Cancel</AlertDialogCancel>
+                          <AlertDialogAction
+                            variant="destructive"
+                            onClick={() => save({ action: "delete", id: row.id, updated_at: row.updated_at })}
+                          >
+                            Delete
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
+                  </div>
+                </div>
+                {row.kind === "budget" && (
+                  <>
+                    <Progress aria-label={row.category} value={Math.min(100, (used / row.amount_minor) * 100)} />
+                    <p className={left < 0 ? "text-destructive" : "text-muted-foreground"}>
+                      {money(used, currency)} spent · {money(Math.abs(left), currency)} {left < 0 ? "over" : "left"}
+                    </p>
+                  </>
+                )}
+              </div>
+            );
+          })}
+        </CardContent>
+      </Card>
+      <Dialog
+        open={!!editor}
+        onOpenChange={(open) => {
+          if (!open && !pending) {
+            setEditor(null);
+            setError("");
+          }
+        }}
+      >
+        {editor && (
+          <DialogContent className="max-h-[90dvh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle>
+                {editing ? "Edit" : "New"} {editor.kind}
+              </DialogTitle>
+              <DialogDescription>Amounts are recorded in the selected currency without conversion.</DialogDescription>
+            </DialogHeader>
+            <form
+              onSubmit={(event) => {
+                event.preventDefault();
+                const form = new FormData(event.currentTarget);
+                const unit = form.get("currency") as Currency;
+                const date = String(form.get("date")) + (editor.kind === "budget" ? "-01" : "");
+                const values = { ...Object.fromEntries(form), kind: editor.kind, entry_date: date };
+                save(
+                  editing
+                    ? { action: "edit", id: editing.id, updated_at: editing.updated_at, values }
+                    : { action: "create", values },
+                  date,
+                  unit,
+                );
+              }}
+            >
+              <FieldGroup className="gap-4" inert={pending}>
+                <div className="grid grid-cols-2 gap-3">
+                  <Field>
+                    <FieldLabel htmlFor="amount">Amount</FieldLabel>
+                    <Input
+                      id="amount"
+                      name="amount"
+                      inputMode="decimal"
+                      placeholder="0.00"
+                      pattern="[0-9]{1,10}([.][0-9]{1,2})?"
+                      defaultValue={editing ? (editing.amount_minor / 100).toFixed(2) : ""}
+                      required
+                    />
+                  </Field>
+                  <Field>
+                    <FieldLabel htmlFor="currency">Currency</FieldLabel>
+                    <NativeSelect id="currency" name="currency" defaultValue={currency}>
+                      {currencies.map((unit) => (
+                        <NativeSelectOption key={unit} value={unit}>
+                          {unit}
+                        </NativeSelectOption>
+                      ))}
+                    </NativeSelect>
+                  </Field>
+                </div>
+                <Field>
+                  <FieldLabel htmlFor="category">Category</FieldLabel>
+                  <Input
+                    id="category"
+                    name="category"
+                    list="categories"
+                    maxLength={80}
+                    required
+                    defaultValue={editing?.category}
+                    placeholder={editor.kind === "income" ? "Salary" : "Groceries"}
+                  />
+                  <datalist id="categories">
+                    {categories.map((category) => (
+                      <option key={category} value={category} />
+                    ))}
+                  </datalist>
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="date">{editor.kind === "budget" ? "Budget month" : "Date"}</FieldLabel>
+                  <Input
+                    id="date"
+                    name="date"
+                    type={editor.kind === "budget" ? "month" : "date"}
+                    defaultValue={editor.kind === "budget" ? month : defaultDate}
+                    required
+                  />
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="description">Description (optional)</FieldLabel>
+                  <Input id="description" name="description" maxLength={500} defaultValue={editing?.description} />
+                </Field>
+                {error && (
+                  <p role="alert" className="text-destructive text-sm">
+                    {error}
+                  </p>
+                )}
+                <DialogFooter>
+                  <Button type="submit" disabled={pending}>
+                    {pending ? "Saving…" : "Save " + editor.kind}
+                  </Button>
+                </DialogFooter>
+              </FieldGroup>
+            </form>
+          </DialogContent>
+        )}
+      </Dialog>
+    </div>
   );
 }

@@ -1,24 +1,20 @@
 import type { Metadata } from "next";
 
-import { MetricCards } from "./_components/metric-cards";
-import { PerformanceOverview } from "./_components/performance-overview";
-import { SubscriberOverview } from "./_components/subscriber-overview";
+import { readEvents } from "../calendar/_components/events-data";
+import { summarize } from "../finance/_components/money";
+import { readMoney } from "../finance/_components/records";
+import { readProjects, readTasks } from "../tasks/_components/records";
+import { Tasks } from "../tasks/_components/tasks";
 
-export const metadata: Metadata = {
-  title: "Open Source Business Dashboard with shadcn/ui",
-  description:
-    "Explore an open source admin dashboard with business metrics, customer activity, performance charts, and customer data.",
-  alternates: {
-    canonical: "/dashboard/default",
-  },
-};
+export const metadata: Metadata = { title: "Today | My Vault" };
 
-export default function Page() {
-  return (
-    <div className="@container/main flex flex-col gap-4 md:gap-6">
-      <MetricCards />
-      <PerformanceOverview />
-      <SubscriberOverview />
-    </div>
-  );
+export default async function Page() {
+  const [tasks, projects, events, entries] = await Promise.all([
+    readTasks(),
+    readProjects(),
+    readEvents(true),
+    readMoney(),
+  ]);
+  const totals = entries ? summarize(entries) : null;
+  return <Tasks data={tasks} projects={projects} events={events} totals={totals} today />;
 }

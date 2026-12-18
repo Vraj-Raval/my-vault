@@ -4,12 +4,10 @@ import { Command } from "lucide-react";
 import type { Metadata } from "next";
 
 import { LoginForm } from "../../_components/login-form";
-import { GoogleButton } from "../../_components/social-auth/google-button";
 
 export const metadata: Metadata = {
-  title: "Open Source Split Screen Login Page with shadcn/ui",
-  description:
-    "Explore an open source split screen login page with email and password fields, social sign-in, and a registration link.",
+  title: "Login | My Vault",
+  description: "Sign in to My Vault.",
   alternates: {
     canonical: "/auth/v1/login",
   },
@@ -40,7 +38,6 @@ export default function LoginV1() {
           </div>
           <div className="space-y-4">
             <LoginForm />
-            <GoogleButton className="w-full" variant="outline" />
             <p className="text-muted-foreground text-center text-xs">
               Don&apos;t have an account?{" "}
               <Link prefetch={false} href="register" className="text-primary">

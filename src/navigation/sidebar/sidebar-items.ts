@@ -1,4 +1,5 @@
 import {
+  Archive,
   Banknote,
   Bitcoin,
   Calendar,
@@ -19,6 +20,7 @@ import {
   type LucideIcon,
   Mail,
   MessageSquare,
+  NotebookPen,
   Package,
   ReceiptText,
   ScanBarcode,
@@ -76,21 +78,45 @@ export const sidebarItems: NavGroup[] = [
     items: [
       {
         id: "default",
-        title: "Default",
+        title: "Today",
         url: "/dashboard/default",
         icon: LayoutDashboard,
+      },
+      {
+        id: "tasks",
+        title: "Tasks",
+        url: "/dashboard/tasks",
+        icon: CheckSquare,
+      },
+      {
+        id: "notes",
+        title: "Notes",
+        url: "/dashboard/notes",
+        icon: NotebookPen,
+      },
+      {
+        id: "calendar",
+        title: "Calendar",
+        url: "/dashboard/calendar",
+        icon: Calendar,
+      },
+      {
+        id: "finance",
+        title: "Money",
+        url: "/dashboard/finance",
+        icon: Banknote,
+      },
+      {
+        id: "backup",
+        title: "Backup and restore",
+        url: "/dashboard/backup",
+        icon: Archive,
       },
       {
         id: "crm",
         title: "CRM",
         url: "/dashboard/crm",
         icon: ChartBar,
-      },
-      {
-        id: "finance",
-        title: "Finance",
-        url: "/dashboard/finance",
-        icon: Banknote,
       },
       {
         id: "analytics",
@@ -212,23 +238,11 @@ export const sidebarItems: NavGroup[] = [
         icon: MessageSquare,
       },
       {
-        id: "calendar",
-        title: "Calendar",
-        url: "/dashboard/calendar",
-        icon: Calendar,
-      },
-      {
         id: "kanban",
         title: "Kanban",
         url: "/dashboard/kanban",
         icon: Kanban,
         badge: "updated",
-      },
-      {
-        id: "tasks",
-        title: "Tasks",
-        url: "/dashboard/tasks",
-        icon: CheckSquare,
       },
       {
         id: "invoice",

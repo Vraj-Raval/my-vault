@@ -37,7 +37,7 @@ export function ProfileHeader({ profile }: ProfileHeaderProps) {
             />
           </svg>
           <Avatar className="col-start-1 row-start-1 size-16 after:border-0 sm:size-20">
-            <AvatarImage alt={profile.name} src={profile.avatar} />
+            <AvatarImage alt={profile.name} src={profile.avatar || undefined} />
             <AvatarFallback>{profile.initials}</AvatarFallback>
           </Avatar>
         </div>

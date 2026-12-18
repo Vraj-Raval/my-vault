@@ -1,22 +1,37 @@
-import { setDate, setHours, setMinutes, startOfMonth } from "date-fns";
+import { z } from "zod";
 
-const monthStart = startOfMonth(new Date());
-const currentYear = new Date().getFullYear();
-const d = (day: number) => setDate(monthStart, day);
-const dt = (day: number, hour: number, min = 0) => setMinutes(setHours(setDate(monthStart, day), hour), min);
+import { createClient } from "@/lib/supabase/server";
+import { requireCurrentUserId } from "@/server/auth";
 
-export const demoEvents = [
-  { title: "Monthly planning", start: dt(1, 9, 30), end: dt(1, 10, 30) },
-  { title: "Design review", start: dt(3, 11), end: dt(3, 12) },
-  { title: "Client check-in", start: dt(4, 15), end: dt(4, 15, 45) },
-  { title: "Product workshop", start: d(7), end: d(9), allDay: true },
-  { groupId: "standup", title: "Team standup", start: dt(9, 10) },
-  { title: "Finance sync", start: dt(10, 14, 30), end: dt(10, 15) },
-  { title: "Focus block", start: dt(12, 9), end: dt(12, 12), display: "background" },
-  { title: "Sprint planning", start: dt(15, 9, 30), end: dt(15, 11) },
-  { groupId: "standup", title: "Team standup", start: dt(16, 10) },
-  { title: "Ops handoff", start: dt(18, 16), end: dt(18, 16, 45) },
-  { title: "Quarterly report due", start: d(24), allDay: true },
-  { title: "Reset day", start: d(28), allDay: true },
-  { title: "Arham Khan Birthday", start: new Date(currentYear, 8, 6), allDay: true },
-];
+export const eventFields = z.object({
+  title: z.string().trim().min(1).max(250),
+  details: z.string().max(5000),
+  starts_at: z.iso.datetime({ offset: true }),
+  ends_at: z.iso.datetime({ offset: true }),
+  reminder_minutes: z.union([z.literal(0), z.literal(15), z.literal(60), z.literal(1440)]).nullable(),
+});
+
+const record = eventFields.extend({ id: z.uuid(), updated_at: z.string() });
+export type CalendarEvent = z.infer<typeof record>;
+
+export async function readEvents(upcomingOnly = false): Promise<CalendarEvent[] | null> {
+  const userId = await requireCurrentUserId();
+  const db = await createClient();
+  const events: CalendarEvent[] = [];
+  const now = new Date().toISOString();
+  while (true) {
+    const query = db
+      .from("events")
+      .select("id,title,details,starts_at,ends_at,reminder_minutes,updated_at")
+      .eq("user_id", userId)
+      .order("starts_at")
+      .order("id")
+      .range(events.length, events.length + 199);
+    if (upcomingOnly) query.gt("ends_at", now);
+    const { data, error } = await query;
+    const page = record.array().safeParse(data);
+    if (error || !page.success) return null;
+    events.push(...page.data);
+    if (page.data.length < 200) return events;
+  }
+}

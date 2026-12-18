@@ -8,6 +8,7 @@ import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { signUpWithEmail } from "@/server/auth-actions";
 
 const formSchema = z
   .object({
@@ -20,14 +21,21 @@ const formSchema = z
     path: ["confirmPassword"],
   });
 
-function onSubmit(data: z.infer<typeof formSchema>) {
-  toast("You submitted the following values", {
-    description: (
-      <pre className="mt-2 w-[320px] rounded-md bg-neutral-950 p-4">
-        <code className="text-white">{JSON.stringify(data, null, 2)}</code>
-      </pre>
-    ),
-  });
+async function onSubmit(data: z.infer<typeof formSchema>) {
+  try {
+    const result = await signUpWithEmail({ email: data.email, password: data.password });
+    if (!result.ok) {
+      toast.error(result.error);
+      return;
+    }
+    if (result.confirmationRequired) {
+      toast.success("Check your email to confirm your account.");
+      return;
+    }
+    window.location.replace("/dashboard/default");
+  } catch {
+    toast.error("Could not create your account. Please try again.");
+  }
 }
 
 export function RegisterForm() {
@@ -98,7 +106,7 @@ export function RegisterForm() {
           )}
         />
       </FieldGroup>
-      <Button className="w-full" type="submit">
+      <Button className="w-full" type="submit" disabled={form.formState.isSubmitting}>
         Register
       </Button>
     </form>

@@ -60,7 +60,7 @@ export function TaskReminders() {
                     <div className="text-primary-foreground truncate text-xs leading-none font-medium">
                       Product demo with Tim
                     </div>
-                    <div className="text-primary-foreground/75 truncate text-[10px]">Weblabs Studio</div>
+                    <div className="text-primary-foreground/75 truncate text-[10px]">Sample Workspace</div>
                   </div>
                 </div>
               </div>

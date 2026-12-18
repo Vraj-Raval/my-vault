@@ -266,8 +266,8 @@ export const recentLeadsData = [
   },
   {
     id: "L-1007",
-    name: "Arham Khan",
-    company: "Weblabs Studio",
+    name: "Demo User",
+    company: "Sample Workspace",
     status: "Won",
     source: "Website",
     lastActivity: "6h ago",
@@ -298,7 +298,7 @@ export const recentLeadsData = [
   },
   {
     id: "L-1002",
-    name: "Ammar Khnz",
+    name: "Sample Teammate",
     company: "BE",
     status: "Contacted",
     source: "Referral",

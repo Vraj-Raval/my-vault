@@ -67,7 +67,7 @@ export function CardOverview() {
               <div className="flex items-end justify-between">
                 <div className="space-y-2">
                   <p className="text-primary-foreground font-mono text-sm font-medium tracking-wide uppercase">
-                    Arham Khan
+                    Demo User
                   </p>
                   <div className="flex gap-6">
                     <div>
