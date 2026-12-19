@@ -309,22 +309,22 @@ html:has([data-landing-page]) {
   --background: var(--color-slate-50);
   --foreground: var(--color-slate-950);
   --card-foreground: var(--foreground);
-  --primary: var(--color-teal-800);
+  --primary: var(--color-indigo-800);
   --primary-foreground: var(--color-white);
-  --accent: var(--color-teal-50);
-  --accent-foreground: var(--color-teal-900);
+  --accent: var(--color-indigo-50);
+  --accent-foreground: var(--color-indigo-900);
   --muted: var(--color-slate-100);
   --muted-foreground: var(--color-slate-600);
   --border: var(--color-slate-200);
   --input: var(--border);
-  --ring: var(--color-teal-500);
+  --ring: var(--color-indigo-600);
   --sidebar: var(--color-white);
   --sidebar-foreground: var(--color-slate-700);
   --sidebar-accent: var(--accent);
   --sidebar-accent-foreground: var(--primary);
   --sidebar-border: var(--border);
-  --chart-1: var(--color-teal-600);
-  --chart-2: var(--color-indigo-500);
+  --chart-1: var(--color-indigo-700);
+  --chart-2: var(--color-emerald-500);
   --chart-3: var(--color-amber-500);
   --chart-4: var(--color-sky-500);
   --chart-5: var(--color-rose-500);
@@ -336,17 +336,18 @@ html:has([data-landing-page]) {
   --foreground: var(--color-slate-50);
   --card: var(--color-slate-900);
   --popover: var(--card);
-  --primary: var(--color-teal-300);
-  --primary-foreground: var(--color-teal-950);
-  --accent: var(--color-teal-950);
-  --accent-foreground: var(--color-teal-200);
+  --primary: var(--color-indigo-400);
+  --primary-foreground: var(--color-indigo-950);
+  --accent: var(--color-indigo-950);
+  --accent-foreground: var(--color-indigo-200);
   --muted: var(--color-slate-800);
   --muted-foreground: var(--color-slate-400);
   --border: var(--color-slate-800);
   --input: var(--color-slate-700);
+  --ring: var(--color-indigo-400);
   --sidebar: var(--card);
   --sidebar-foreground: var(--color-slate-200);
-  --chart-1: var(--color-teal-400);
+  --chart-1: var(--color-indigo-400);
 }
 
 @layer components {

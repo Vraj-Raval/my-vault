@@ -1,5 +1,3 @@
-import Link from "next/link";
-
 import { Globe } from "lucide-react";
 import type { Metadata } from "next";
 
@@ -25,15 +23,6 @@ export default function LoginV2() {
         </div>
         <div className="space-y-4">
           <LoginForm />
-        </div>
-      </div>
-
-      <div className="absolute inset-x-0 top-5 flex justify-center px-4">
-        <div className="text-muted-foreground text-sm">
-          Don&apos;t have an account?{" "}
-          <Link prefetch={false} className="text-foreground" href="register">
-            Register
-          </Link>
         </div>
       </div>
 

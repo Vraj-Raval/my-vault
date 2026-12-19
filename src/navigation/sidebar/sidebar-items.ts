@@ -9,6 +9,7 @@ import {
   CalendarCheck,
   ChartBar,
   CheckSquare,
+  Clapperboard,
   ContactRound,
   FileClock,
   Fingerprint,
@@ -16,6 +17,7 @@ import {
   Forklift,
   Gauge,
   GraduationCap,
+  HardDrive,
   HeartPulse,
   Hotel,
   Kanban,
@@ -31,6 +33,7 @@ import {
   ReceiptText,
   ScanBarcode,
   Server,
+  Settings,
   ShoppingBag,
   SquareArrowUpRight,
   Stethoscope,
@@ -107,6 +110,12 @@ export const sidebarItems: NavGroup[] = [
         url: "/dashboard/calendar",
         icon: Calendar,
       },
+      {
+        id: "files",
+        title: "Files",
+        url: "/dashboard/files",
+        icon: HardDrive,
+      },
     ],
   },
   {
@@ -124,6 +133,12 @@ export const sidebarItems: NavGroup[] = [
         title: "Goals & Wishlist",
         url: "/dashboard/goals",
         icon: Target,
+      },
+      {
+        id: "films",
+        title: "Films & Watchlist",
+        url: "/dashboard/films",
+        icon: Clapperboard,
       },
       {
         id: "career",
@@ -178,6 +193,12 @@ export const sidebarItems: NavGroup[] = [
         title: "Backup and restore",
         url: "/dashboard/backup",
         icon: Archive,
+      },
+      {
+        id: "settings",
+        title: "Settings",
+        url: "/dashboard/settings",
+        icon: Settings,
       },
       {
         id: "dashboard-examples",
@@ -356,8 +377,6 @@ export const sidebarItems: NavGroup[] = [
         subItems: [
           { id: "auth-login-v1", title: "Login v1", url: "/auth/v1/login", newTab: true },
           { id: "auth-login-v2", title: "Login v2", url: "/auth/v2/login", newTab: true },
-          { id: "auth-register-v1", title: "Register v1", url: "/auth/v1/register", newTab: true },
-          { id: "auth-register-v2", title: "Register v2", url: "/auth/v2/register", newTab: true },
         ],
       },
 

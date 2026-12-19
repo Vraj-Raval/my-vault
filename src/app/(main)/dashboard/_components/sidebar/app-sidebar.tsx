@@ -21,7 +21,12 @@ import { usePreferencesStore } from "@/stores/preferences/preferences-provider";
 import { NavMain } from "./nav-main";
 import { NavUser } from "./nav-user";
 
-export function AppSidebar({ email, ...props }: React.ComponentProps<typeof Sidebar> & { email: string }) {
+export function AppSidebar({
+  email,
+  displayName,
+  avatarUrl,
+  ...props
+}: React.ComponentProps<typeof Sidebar> & { email: string; displayName?: string; avatarUrl?: string }) {
   const { sidebarVariant, sidebarCollapsible, isSynced } = usePreferencesStore(
     useShallow((s) => ({
       sidebarVariant: s.values.sidebar_variant,
@@ -51,7 +56,13 @@ export function AppSidebar({ email, ...props }: React.ComponentProps<typeof Side
         <NavMain items={sidebarItems} />
       </SidebarContent>
       <SidebarFooter className="border-t border-sidebar-border">
-        <NavUser user={{ name: email.split("@")[0] || "My account", email, avatar: "" }} />
+        <NavUser
+          user={{
+            name: displayName && displayName.length > 0 ? displayName : (email.split("@")[0] ?? "My account"),
+            email,
+            avatar: avatarUrl ?? "",
+          }}
+        />
       </SidebarFooter>
     </Sidebar>
   );

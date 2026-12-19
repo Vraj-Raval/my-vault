@@ -1,5 +1,3 @@
-import Link from "next/link";
-
 import type { Metadata } from "next";
 
 import { AppLogo } from "@/components/app-logo";
@@ -51,12 +49,6 @@ export default function LoginV1() {
           </CardHeader>
           <CardContent className="flex flex-col gap-6">
             <LoginForm />
-            <p className="text-sm text-muted-foreground">
-              New to My Vault?{" "}
-              <Link href="/auth/v1/register" prefetch={false} className="font-semibold text-primary hover:underline">
-                Create an account
-              </Link>
-            </p>
           </CardContent>
         </Card>
       </div>

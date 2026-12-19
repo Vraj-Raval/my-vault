@@ -12,17 +12,43 @@ import { createClient } from "@/lib/supabase/server";
 import { getPreference } from "@/server/server-actions";
 
 import { AccountSwitcher } from "./_components/header/account-switcher";
-import { LayoutControls } from "./_components/header/layout-controls";
 import { SearchDialog } from "./_components/header/search-dialog";
 import { ThemeSwitcher } from "./_components/header/theme-switcher";
+import { AVATAR_FOLDER, STORAGE_BUCKET } from "./files/_components/storage";
 
 export default async function Layout({ children }: Readonly<{ children: ReactNode }>) {
   const supabase = await createClient();
-  const { data } = await supabase.auth.getClaims();
-  if (!data?.claims) {
+  const { data: claimsData } = await supabase.auth.getClaims();
+  if (!claimsData?.claims) {
     redirect("/auth/v1/login");
   }
-  const email = typeof data.claims.email === "string" ? data.claims.email : "Account";
+  const { data: userData } = await supabase.auth.getUser();
+  const user = userData.user;
+  const email = user?.email ?? (typeof claimsData.claims.email === "string" ? claimsData.claims.email : "Account");
+  const metadata = user?.user_metadata ?? claimsData.claims.user_metadata;
+  const displayName =
+    typeof metadata === "object" &&
+    metadata !== null &&
+    "full_name" in metadata &&
+    typeof metadata.full_name === "string"
+      ? metadata.full_name.trim()
+      : "";
+  const userId = user?.id ?? (typeof claimsData.claims.sub === "string" ? claimsData.claims.sub : "");
+  const rawAvatarPath =
+    typeof metadata === "object" &&
+    metadata !== null &&
+    "avatar_path" in metadata &&
+    typeof metadata.avatar_path === "string"
+      ? metadata.avatar_path
+      : "";
+  const isValidAvatar =
+    Boolean(userId) &&
+    rawAvatarPath.startsWith(`${userId}/${AVATAR_FOLDER}/`) &&
+    !rawAvatarPath.includes("..") &&
+    !rawAvatarPath.includes("\\");
+  const avatarUrl = isValidAvatar
+    ? ((await supabase.storage.from(STORAGE_BUCKET).createSignedUrl(rawAvatarPath, 3600)).data?.signedUrl ?? "")
+    : "";
 
   const cookieStore = await cookies();
   const defaultOpen = cookieStore.get("sidebar_state")?.value !== "false";
@@ -40,7 +66,13 @@ export default async function Layout({ children }: Readonly<{ children: ReactNod
         } as React.CSSProperties
       }
     >
-      <AppSidebar email={email} variant={variant} collapsible={collapsible} />
+      <AppSidebar
+        email={email}
+        displayName={displayName}
+        avatarUrl={avatarUrl}
+        variant={variant}
+        collapsible={collapsible}
+      />
       <SidebarInset
         className={cn(
           "[html[data-content-layout=centered]_&>*]:mx-auto",
@@ -68,9 +100,8 @@ export default async function Layout({ children }: Readonly<{ children: ReactNod
               <SearchDialog />
             </div>
             <div className="flex items-center gap-2">
-              <LayoutControls />
               <ThemeSwitcher />
-              <AccountSwitcher email={email} />
+              <AccountSwitcher email={email} displayName={displayName} avatarUrl={avatarUrl} />
             </div>
           </div>
         </header>

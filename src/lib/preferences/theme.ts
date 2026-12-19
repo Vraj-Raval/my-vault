@@ -23,8 +23,8 @@ export const THEME_PRESET_OPTIONS = [
     label: "Brutalist",
     value: "brutalist",
     primary: {
-      light: "oklch(0.6489 0.237 26.9728)",
-      dark: "oklch(0.7044 0.1872 23.1858)",
+      light: "var(--color-indigo-800)",
+      dark: "var(--color-indigo-400)",
     },
   },
   {
