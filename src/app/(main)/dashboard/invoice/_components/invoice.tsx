@@ -16,7 +16,9 @@ export function Invoice() {
     <FormProvider {...form}>
       <form className="grid gap-5 xl:grid-cols-2" noValidate onSubmit={(event) => event.preventDefault()}>
         <InvoiceForm />
-        <InvoicePreview invoice={invoice} />
+        <aside className="grid min-w-0 xl:sticky xl:top-4 xl:self-start">
+          <InvoicePreview invoice={invoice} />
+        </aside>
       </form>
     </FormProvider>
   );

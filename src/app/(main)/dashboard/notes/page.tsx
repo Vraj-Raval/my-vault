@@ -28,7 +28,28 @@ export default async function Page() {
   ] as const;
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="font-semibold text-2xl tracking-tight">Notes</h1>
+      <header className="flex flex-wrap justify-between items-center gap-3">
+        <div>
+          <p className="vault-kicker">Workspace</p>
+          <h1 className="font-semibold text-3xl tracking-tight">Notes</h1>
+        </div>
+        {notes && (
+          <div className="flex items-center gap-5 text-muted-foreground text-sm">
+            <span>
+              <strong className="text-foreground">{notes.length}</strong> notes
+            </span>
+            <span>
+              <strong className="text-foreground">{new Set(notes.flatMap((note) => note.tags)).size}</strong> tags
+            </span>
+            <span>
+              <strong className="text-foreground">
+                {notes.filter((note) => note.task_id || note.project_id || note.event_id).length}
+              </strong>{" "}
+              linked
+            </span>
+          </div>
+        )}
+      </header>
       <RecentNotesCard notes={notes} groups={groups} />
     </div>
   );

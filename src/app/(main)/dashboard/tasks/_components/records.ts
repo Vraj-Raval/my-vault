@@ -36,6 +36,7 @@ export async function readProjects(): Promise<Project[] | null> {
 }
 
 const record = fields.extend({
+  completed_at: z.string().nullable().default(null),
   id: z.uuid(),
   updated_at: z.string(),
   project_id: fields.shape.project_id.default(null),

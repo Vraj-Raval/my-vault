@@ -20,12 +20,14 @@ export function MailInbox({ mails, onSelectMail }: MailInboxProps) {
   const unpinnedMails = mails.filter((mail) => !mail.isPinned);
 
   return (
-    <div className="flex h-full min-h-0 flex-col gap-3 pt-3">
+    <div className="flex h-full min-h-0 flex-col gap-3 bg-card p-2 pt-4">
       <div className="flex items-center justify-between gap-4 px-2">
         <div className="flex items-center">
           <SidebarTrigger />
           <Separator orientation="vertical" className="mr-2 ml-1 h-4 data-vertical:self-center" />
-          <h1 className="text-xl leading-none font-medium">Inbox</h1>
+          <h1 className="text-xl font-semibold tracking-tight">
+            Inbox <span className="text-sm text-muted-foreground">{mails.length}</span>
+          </h1>
         </div>
         <div className="flex items-center gap-2">
           <Button variant="ghost" size="icon-sm">

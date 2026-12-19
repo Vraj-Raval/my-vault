@@ -46,23 +46,15 @@ export default function Page() {
       </div>
 
       <KpiCards />
-
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
-        <div className="xl:col-span-5">
-          <ClassSchedule />
-        </div>
-        <div className="xl:col-span-7">
+      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(20rem,35%)]">
+        <div className="grid min-w-0 gap-4">
           <AssignmentStatus />
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
-        <div className="xl:col-span-8">
           <PerformanceHighlights />
         </div>
-        <div className="xl:col-span-4">
+        <aside className="grid min-w-0 gap-4">
+          <ClassSchedule />
           <UpcomingEvents />
-        </div>
+        </aside>
       </div>
     </div>
   );

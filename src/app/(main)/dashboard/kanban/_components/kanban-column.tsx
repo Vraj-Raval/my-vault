@@ -43,7 +43,7 @@ export function KanbanColumn({ column, index, tasks }: KanbanColumnProps) {
         columnSortable.isDragging && "opacity-60",
       )}
     >
-      <div className="flex items-start justify-between gap-3 px-4 pt-4 pb-3">
+      <div className="mb-2 flex items-start justify-between gap-3 rounded-t-xl border-b bg-primary/5 px-4 pt-4 pb-3">
         <div className="min-w-0 space-y-1">
           <div className="flex items-center gap-0.5">
             <Button

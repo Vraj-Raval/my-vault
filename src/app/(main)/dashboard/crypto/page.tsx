@@ -50,8 +50,11 @@ export default function Page() {
           </Button>
         </div>
       </div>
-      <PortfolioHoldings />
-      <PriceChart />
+      <div className="grid min-w-0 items-start gap-4 2xl:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
+        <PortfolioHoldings />
+        <PriceChart />
+      </div>
+
       <div className="grid grid-cols-1 items-stretch gap-4 md:grid-cols-2 xl:grid-cols-3">
         <ExchangeAllocation />
         <ExchangeCard />

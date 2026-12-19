@@ -25,16 +25,16 @@ export function Logistics() {
     <>
       <div
         data-content-padding="false"
-        className="grid h-[calc(100dvh-var(--dashboard-header-height))] overflow-hidden lg:grid-cols-[400px_minmax(0,1fr)] lg:divide-x"
+        className="grid h-[calc(100dvh-var(--dashboard-header-height))] overflow-hidden lg:grid-cols-[minmax(22rem,31%)_minmax(0,1fr)] lg:gap-4 lg:p-4"
       >
-        <div className="h-full overflow-hidden">
+        <div className="h-full overflow-hidden lg:rounded-xl lg:border lg:bg-card">
           <ShipmentList
             shipments={shipments}
             selectedShipmentId={selectedShipmentId}
             onSelectShipment={handleSelectShipment}
           />
         </div>
-        <div className="hidden h-full overflow-hidden lg:block">
+        <div className="hidden h-full overflow-hidden lg:block lg:rounded-xl lg:border lg:bg-card">
           <ShipmentDetails shipment={selectedShipment} />
         </div>
       </div>

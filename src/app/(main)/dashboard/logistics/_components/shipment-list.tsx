@@ -133,7 +133,9 @@ export function ShipmentList({ shipments, selectedShipmentId, onSelectShipment }
   return (
     <Card className="h-full rounded-none ring-0">
       <CardHeader>
-        <CardTitle className="text-xl font-normal">Shipments</CardTitle>
+        <CardTitle className="text-xl font-normal">
+          Shipments <span className="text-sm text-muted-foreground">{shipments.length}</span>
+        </CardTitle>
         <CardAction>
           <Button size="icon-sm" variant="ghost">
             <SlidersHorizontal />

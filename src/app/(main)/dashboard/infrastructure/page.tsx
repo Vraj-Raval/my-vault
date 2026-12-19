@@ -20,10 +20,24 @@ export default function Page() {
   return (
     <div className="flex flex-col gap-4">
       <InfrastructureHeader />
+      <nav aria-label="Projects" className="vault-toolbar flex flex-wrap gap-2">
+        {infrastructureGroups.map((group, i) => (
+          <a
+            className="flex items-center gap-3 rounded-md bg-muted px-3 py-2 text-sm hover:bg-accent hover:underline"
+            key={group.name}
+            href={"#project-" + i}
+          >
+            {group.name}
+            <span className="font-mono text-primary">{group.rows.length}</span>
+          </a>
+        ))}
+      </nav>
 
       <div className="flex flex-col gap-4">
-        {infrastructureGroups.map((group) => (
-          <ProjectEnvironments key={group.name} group={group} />
+        {infrastructureGroups.map((group, i) => (
+          <section id={"project-" + i} key={group.name}>
+            <ProjectEnvironments group={group} />
+          </section>
         ))}
       </div>
     </div>

@@ -25,7 +25,7 @@ export default function Page() {
   return (
     <div className="flex flex-col gap-4">
       <div className="space-y-1">
-        <h1 className="text-3xl tracking-tight">Hello, Aiy</h1>
+        <h1 className="text-3xl tracking-tight">Web analytics</h1>
         <p className="text-muted-foreground text-sm">
           Monitor traffic, engagement, and conversion performance in one view.
         </p>
@@ -33,7 +33,7 @@ export default function Page() {
 
       <Tabs defaultValue="overview" className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <TabsList className="gap-1">
+          <TabsList className="max-w-full justify-start gap-1 overflow-x-auto *:shrink-0">
             <TabsTrigger value="overview">Overview</TabsTrigger>
             <TabsTrigger value="audience">Audience</TabsTrigger>
             <TabsTrigger value="acquisition">Acquisition</TabsTrigger>
@@ -67,27 +67,24 @@ export default function Page() {
         </TabsContent>
 
         <TabsContent value="audience">
-          <div className="border-border text-muted-foreground flex h-64 items-center justify-center rounded-xl border border-dashed">
-            Audience view coming soon.
+          <div className="grid gap-4 xl:grid-cols-2">
+            <RealtimeVisitors />
+            <TopPages />
           </div>
         </TabsContent>
 
         <TabsContent value="acquisition">
-          <div className="border-border text-muted-foreground flex h-64 items-center justify-center rounded-xl border border-dashed">
-            Acquisition view coming soon.
-          </div>
+          <TopTrafficSources />
         </TabsContent>
 
         <TabsContent value="engagement">
-          <div className="border-border text-muted-foreground flex h-64 items-center justify-center rounded-xl border border-dashed">
-            Engagement view coming soon.
-          </div>
+          <TrafficQuality />
+          <TopPages />
         </TabsContent>
 
         <TabsContent value="conversions">
-          <div className="border-border text-muted-foreground flex h-64 items-center justify-center rounded-xl border border-dashed">
-            Conversions view coming soon.
-          </div>
+          <AnalyticsKpiStrip />
+          <TopTrafficSources />
         </TabsContent>
       </Tabs>
     </div>

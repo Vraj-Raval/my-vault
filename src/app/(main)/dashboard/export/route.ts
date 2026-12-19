@@ -1,18 +1,27 @@
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentUserId } from "@/server/auth";
 
+import { tables } from "../backup/sections";
+
 export async function GET() {
   const userId = await getCurrentUserId();
   if (!userId) return new Response("Sign in to export your data.", { status: 401 });
 
   const db = await createClient();
-  const tables = ["tasks", "notes", "projects", "events", "money_entries"] as const;
   const archive: Record<(typeof tables)[number], unknown[]> = {
     tasks: [],
     notes: [],
     projects: [],
     events: [],
     money_entries: [],
+    goals: [],
+    applications: [],
+    ride_entries: [],
+    renewals: [],
+    habits: [],
+    habit_checks: [],
+    learning_items: [],
+    weekly_reviews: [],
   };
   for (const table of tables) {
     const rows = archive[table];
@@ -30,7 +39,7 @@ export async function GET() {
 
   const exportedAt = new Date().toISOString();
   return Response.json(
-    { version: 5, exportedAt, ...archive },
+    { version: 10, exportedAt, ...archive },
     {
       headers: {
         "Cache-Control": "private, no-store",

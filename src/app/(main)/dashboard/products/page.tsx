@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { AddProductDrawer } from "./_components/add-product-drawer";
+import { products, statuses } from "./_components/data";
 import { Products } from "./_components/products";
 
 export const metadata: Metadata = {
@@ -17,9 +18,20 @@ export default function Page() {
           <div className="flex flex-col gap-2">
             <h1 className="text-3xl leading-none font-normal tracking-tight">Products</h1>
             <p className="text-muted-foreground text-sm">
-              Manage your catalog, inventory, pricing, and product availability.
+              {products.length} products &middot;{" "}
+              {products.reduce((sum, item) => sum + item.stock, 0).toLocaleString("en-US")} units in stock
             </p>
           </div>
+          <dl className="flex gap-4 divide-x sm:ml-auto">
+            {statuses.map((status) => (
+              <div key={status} className="pr-4">
+                <dt className="text-xs text-muted-foreground">{status}</dt>
+                <dd className="text-xl font-semibold tabular-nums">
+                  {products.filter((p) => p.status === status).length}
+                </dd>
+              </div>
+            ))}
+          </dl>
           <AddProductDrawer />
         </div>
         <Products />

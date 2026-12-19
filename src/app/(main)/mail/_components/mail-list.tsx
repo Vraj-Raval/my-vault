@@ -28,11 +28,11 @@ export function MailList({ groups, onSelectMail }: MailListProps) {
       <div className="flex flex-col gap-1.5 pt-0">
         {groups.map((group) => (
           <section key={group.id} className="flex flex-col gap-1.5">
-            <div className="text-muted-foreground mx-3 text-xs">
+            <div className="vault-kicker mx-3 mt-2">
               {group.title} ({group.items.length})
             </div>
 
-            <div className="flex flex-col">
+            <div className="flex flex-col gap-1 px-1">
               {group.items.map((item) => (
                 <button
                   type="button"

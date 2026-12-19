@@ -84,6 +84,7 @@ function hasSubItems(item: NavMainItem): item is NavMainParentItem {
 
 export function NavMain({ items }: NavMainProps) {
   const path = usePathname();
+  const { setOpenMobile } = useSidebar();
 
   const isItemActive = (item: NavMainItem) => {
     if (hasSubItems(item)) {
@@ -107,27 +108,53 @@ export function NavMain({ items }: NavMainProps) {
         <SidebarGroupContent className="flex flex-col gap-2">
           <SidebarMenu>
             <SidebarMenuItem className="flex items-center gap-2">
-              <SidebarMenuButton
-                tooltip="Quick Create"
-                className="bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground active:bg-primary/90 active:text-primary-foreground min-w-8 duration-200 ease-linear"
-              >
-                <PlusCircleIcon />
-                <span>Quick Create</span>
-              </SidebarMenuButton>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <SidebarMenuButton
+                    tooltip="Quick Create"
+                    className="bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground active:bg-primary/90 active:text-primary-foreground min-w-8 duration-200 ease-linear"
+                  >
+                    <PlusCircleIcon />
+                    <span>Quick Create</span>
+                  </SidebarMenuButton>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start" className="w-48">
+                  <DropdownMenuGroup>
+                    {[
+                      ["New task", "/dashboard/tasks#task-title"],
+                      ["New note", "/dashboard/notes#note-title"],
+                      ["Goal or wish", "/dashboard/goals?edit=new"],
+                      ["Job application", "/dashboard/career?edit=new"],
+                      ["Habit", "/dashboard/habits?edit=new"],
+                      ["Learning item", "/dashboard/learning?edit=new"],
+                      ["Subscription", "/dashboard/life-admin?add=Subscription"],
+                    ].map(([label, url]) => (
+                      <DropdownMenuItem asChild key={url}>
+                        <Link href={url} onClick={() => setOpenMobile(false)}>
+                          {label}
+                        </Link>
+                      </DropdownMenuItem>
+                    ))}
+                  </DropdownMenuGroup>
+                </DropdownMenuContent>
+              </DropdownMenu>
               <Button
+                asChild
                 size="icon"
-                className="h-9 w-9 shrink-0 group-data-[collapsible=icon]:opacity-0"
+                className="size-8 shrink-0 group-data-[collapsible=icon]:hidden"
                 variant="outline"
               >
-                <MailIcon />
-                <span className="sr-only">Inbox</span>
+                <Link href="/dashboard/mail">
+                  <MailIcon />
+                  <span className="sr-only">Inbox</span>
+                </Link>
               </Button>
             </SidebarMenuItem>
           </SidebarMenu>
         </SidebarGroupContent>
       </SidebarGroup>
       {items.map((group) => (
-        <SidebarGroup key={group.id}>
+        <SidebarGroup className="py-1" key={group.id}>
           {group.label && (
             <SidebarGroupLabel className="group-data-[collapsible=icon]:pointer-events-none">
               {group.label}
@@ -181,6 +208,7 @@ function NavLinkItem({ item, isActive, showIconFallback }: NavLinkItemProps) {
         <Link
           prefetch={false}
           href={item.url}
+          aria-current={isActive ? "page" : undefined}
           target={item.newTab ? "_blank" : undefined}
           rel={item.newTab ? "noreferrer" : undefined}
         >

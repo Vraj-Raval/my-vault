@@ -4,6 +4,7 @@ export type Currency = (typeof currencies)[number];
 export type Kind = (typeof kinds)[number];
 
 export type Entry = {
+  rideId?: string;
   id: string;
   updated_at: string;
   entry_date: string;

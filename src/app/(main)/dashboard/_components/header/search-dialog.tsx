@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 
 import { Search } from "lucide-react";
 
@@ -78,6 +78,8 @@ function groupBy(items: SearchItem[]) {
 }
 
 export function SearchDialog() {
+  const pathname = usePathname();
+  const active = recommendations.find((item) => item.url === pathname);
   const [open, setOpen] = React.useState(false);
   const [query, setQuery] = React.useState("");
   const router = useRouter();
@@ -132,14 +134,21 @@ export function SearchDialog() {
 
   return (
     <>
+      {active && (
+        <div className="hidden items-center gap-2 text-sm lg:flex">
+          <span className="text-muted-foreground">{active.group}</span>
+          <span className="text-muted-foreground/60">/</span>
+          <span className="font-medium">{active.label}</span>
+        </div>
+      )}
       <Button
         onClick={() => handleOpenChange(true)}
-        variant="link"
-        className="text-muted-foreground px-0! font-normal hover:no-underline"
+        variant="outline"
+        className="text-muted-foreground font-normal lg:ml-5 lg:w-52 lg:justify-start"
       >
         <Search data-icon="inline-start" />
         Search
-        <kbd className="bg-muted inline-flex h-5 items-center gap-1 rounded border px-1.5 text-[10px] font-medium select-none">
+        <kbd className="ml-auto hidden bg-muted sm:inline-flex h-5 items-center gap-1 rounded border px-1.5 text-[10px] font-medium select-none">
           <span className="text-xs">⌘</span>J
         </kbd>
       </Button>

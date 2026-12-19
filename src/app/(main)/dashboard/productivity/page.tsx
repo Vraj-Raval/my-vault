@@ -23,25 +23,24 @@ export const metadata: Metadata = {
 export default async function Page() {
   return (
     <div className="grid gap-6 lg:grid-cols-12">
-      <section className="lg:col-span-9">
+      <section className="min-w-0 lg:col-span-8">
         <div className="flex flex-col gap-6">
           <div className="flex flex-col gap-2">
-            <h1 className="text-foreground text-3xl leading-none tracking-tight">Good morning, Demo.</h1>
-            <p className="text-muted-foreground text-lg leading-none">
-              Let&apos;s make today productive and meaningful.
-            </p>
+            <h1 className="text-foreground text-3xl leading-none tracking-tight">Daily workspace</h1>
+            <p className="text-muted-foreground text-lg leading-none">Tasks, project progress and focus time.</p>
           </div>
+          <QuickActions />
           <SummaryCards />
           <TasksSection />
           <ProjectsSection />
-          <QuickActions />
+
           <QuoteCard />
         </div>
       </section>
 
-      <section className="flex flex-col gap-6 lg:col-span-3">
-        <CalendarPanel />
+      <section className="flex flex-col gap-6 min-w-0 lg:col-span-4">
         <FocusCard />
+        <CalendarPanel />
         <RecentNotesCard notes={await readRecentNotes()} compact />
         <WeeklySummaryCard />
       </section>

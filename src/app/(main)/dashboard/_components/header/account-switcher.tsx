@@ -32,9 +32,15 @@ export function AccountSwitcher({ email }: { readonly email: string }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Avatar className="size-8 rounded-lg">
-          <AvatarFallback>{getInitials(name)}</AvatarFallback>
-        </Avatar>
+        <button
+          type="button"
+          aria-label="Account menu"
+          className="rounded-full focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <Avatar className="size-8">
+            <AvatarFallback>{getInitials(name)}</AvatarFallback>
+          </Avatar>
+        </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent className="min-w-56 rounded-lg" side="bottom" align="end" sideOffset={4}>
         <div className="text-muted-foreground truncate px-2 py-1.5 text-xs">{email}</div>

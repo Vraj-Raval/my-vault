@@ -31,7 +31,7 @@ export function PatientMonitoring({ patients }: PatientMonitoringProps) {
   }
 
   return (
-    <div className="grid min-w-0 flex-1 lg:grid-cols-[20rem_minmax(0,1fr)]">
+    <div className="grid min-w-0 flex-1 lg:grid-cols-[minmax(20rem,28%)_minmax(0,1fr)]">
       <div className="*:border-border grid grid-cols-2 content-start *:border-r *:border-b *:even:border-r-0">
         {patients.map((patient) => (
           <PatientCard
@@ -45,7 +45,7 @@ export function PatientMonitoring({ patients }: PatientMonitoringProps) {
       </div>
 
       <div className="border-border flex min-w-0 flex-col lg:border-l">
-        <div className="bg-muted/50 flex min-h-11 items-center gap-4 px-3">
+        <div className="bg-primary/5 flex min-h-12 items-center gap-4 px-3">
           <div className="flex items-center gap-3 font-medium">
             <Badge className="rounded-none" variant="outline">
               {selectedPatient.bed}

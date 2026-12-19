@@ -1,6 +1,3 @@
-import Link from "next/link";
-
-import { Lock } from "lucide-react";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -10,26 +7,34 @@ export const metadata: Metadata = {
   },
 };
 
+import Link from "next/link";
+
+import { Lock } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
+
 export default function page() {
   return (
-    <div className="bg-background flex min-h-dvh flex-col items-center justify-center px-4 py-12 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-md text-center">
-        <Lock className="text-primary mx-auto size-12" />
-        <h1 className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">Unauthorized Access</h1>
-        <p className="text-muted-foreground mt-4">
-          You do not have permission to view the requested content. Please contact the site administrator if you believe
-          this is an error.
-        </p>
-        <div className="mt-6">
-          <Link
-            href="dashboard"
-            className="bg-primary text-primary-foreground hover:bg-primary/90 focus:ring-primary inline-flex items-center rounded-md px-4 py-2 text-sm font-medium shadow-xs transition-colors focus:ring-2 focus:ring-offset-2 focus:outline-hidden"
-            prefetch={false}
-          >
-            Go to Homepage
+    <div className="vault-auth flex min-h-dvh items-center justify-center p-4">
+      <Empty className="vault-frame max-w-lg py-14">
+        <EmptyHeader>
+          <EmptyMedia variant="icon">
+            <Lock />
+          </EmptyMedia>
+          <EmptyTitle>
+            <h1 className="text-2xl font-semibold tracking-tight">Access restricted</h1>
+          </EmptyTitle>
+          <EmptyDescription>
+            Your account does not have permission to open this page. Contact your administrator if you need access.
+          </EmptyDescription>
+        </EmptyHeader>
+        <Button asChild>
+          <Link href="/dashboard/default" prefetch={false} replace>
+            Return to Today
           </Link>
-        </div>
-      </div>
+        </Button>
+      </Empty>
     </div>
   );
 }

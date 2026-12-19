@@ -34,7 +34,9 @@ export default async function Page({ searchParams }: PageProps) {
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div className="flex flex-col gap-1">
           <h1 className="text-3xl leading-none tracking-tight">My files</h1>
-          <p className="text-muted-foreground text-sm">Organize, share, and find workspace files.</p>
+          <p className="text-muted-foreground text-sm">
+            {folders.length} folders &middot; {files.length} files
+          </p>
         </div>
         <div className="flex items-center gap-2">
           <Button variant="outline">
@@ -47,8 +49,12 @@ export default async function Page({ searchParams }: PageProps) {
           </Button>
         </div>
       </div>
-      <FileManagerToolbar />
-      <FoldersSection folders={folders} />
+      <div className="vault-toolbar">
+        <FileManagerToolbar />
+      </div>
+      <section className="rounded-xl border bg-primary/5 p-4 md:p-6">
+        <FoldersSection folders={folders} />
+      </section>
       <div className="flex flex-col gap-2">
         <div className="flex items-center justify-between gap-4">
           <h2 className="text-lg font-medium">All files</h2>

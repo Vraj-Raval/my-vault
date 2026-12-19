@@ -55,7 +55,10 @@ export default function Page() {
           </BreadcrumbItem>
         </BreadcrumbList>
       </Breadcrumb>
-      <ProfileHeader profile={profile} />
+      <div className="mx-4 overflow-hidden rounded-xl border bg-card pb-4">
+        <div aria-hidden="true" className="vault-feature mb-4 h-16 sm:h-28" />
+        <ProfileHeader profile={profile} />
+      </div>
 
       <Tabs className="min-h-0 flex-1 gap-0" defaultValue="overview">
         <div className="touch-pan-x scrollbar-none overflow-x-auto overscroll-x-contain border-y">

@@ -98,11 +98,28 @@ export function Roles({ roles }: { roles: Role[] }) {
         </TabsList>
 
         <TabsContent value="roles">
+          <div className="vault-toolbar mb-4 flex flex-wrap gap-2">
+            {["All", "Active", "Needs review"].map((status) => (
+              <Button
+                key={status}
+                variant={status === statusFilter ? "default" : "ghost"}
+                aria-pressed={status === statusFilter}
+                onClick={() => table.getColumn("status")?.setFilterValue(status === "All" ? undefined : status)}
+              >
+                {status}{" "}
+                <span className="font-mono">
+                  {status === "All" ? roles.length : roles.filter((r) => r.status === status).length}
+                </span>
+              </Button>
+            ))}
+          </div>
           <div className="flex flex-col gap-4">
             <Alert className="border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-50">
               <AlertTriangle className="size-4" />
               <AlertTitle>Review required</AlertTitle>
-              <AlertDescription>3 roles have unreviewed permission changes.</AlertDescription>
+              <AlertDescription>
+                {roles.filter((r) => r.status === "Needs review").length} roles have unreviewed permission changes.
+              </AlertDescription>
               <AlertAction>
                 <Button size="sm" variant="link">
                   Review changes

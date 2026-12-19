@@ -74,7 +74,7 @@ function MailDesktopLayout({ mails, defaultLayout = [...DEFAULT_MAIL_LAYOUT] }: 
         const sizes = [layout[MAIL_LIST_PANEL_ID], layout[MAIL_DETAIL_PANEL_ID]];
         setClientCookie(MAIL_LAYOUT_COOKIE, JSON.stringify(sizes));
       }}
-      className="h-full"
+      className="h-full overflow-hidden rounded-xl border bg-card shadow-sm"
     >
       <ResizablePanel id={MAIL_LIST_PANEL_ID} defaultSize={`${defaultLayout[0]}%`} minSize="30%" className="min-h-0">
         <MailInbox mails={mails} />

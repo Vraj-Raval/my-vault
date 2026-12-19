@@ -1,0 +1,15 @@
+export const tables = [
+  "projects",
+  "tasks",
+  "events",
+  "notes",
+  "money_entries",
+  "goals",
+  "applications",
+  "ride_entries",
+  "renewals",
+  "habits",
+  "habit_checks",
+  "learning_items",
+  "weekly_reviews",
+] as const;

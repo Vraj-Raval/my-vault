@@ -130,8 +130,8 @@ export function RecentNotesCard({ notes, compact, groups }: NotesProps) {
   }
 
   return (
-    <div className="grid items-start gap-4 xl:grid-cols-5">
-      <Card className="min-w-0 xl:col-span-2">
+    <div className="grid items-start gap-5 xl:grid-cols-5">
+      <Card className="min-w-0 border-t-4 border-primary xl:col-span-2">
         <CardHeader>
           <CardTitle>{editing ? "Edit note" : "New note"}</CardTitle>
           <CardDescription>Capture an idea, meeting or journal entry.</CardDescription>
@@ -173,7 +173,7 @@ export function RecentNotesCard({ notes, compact, groups }: NotesProps) {
                 <Textarea
                   id="note-content"
                   name="content"
-                  className="min-h-48 max-h-96"
+                  className="min-h-56 max-h-96 leading-7"
                   placeholder="Write in plain text or Markdown…"
                   maxLength={50000}
                   defaultValue={editing?.content}
@@ -210,6 +210,22 @@ export function RecentNotesCard({ notes, compact, groups }: NotesProps) {
                 <Button type="submit" disabled={pending}>
                   {editing ? "Save changes" : "Add note"}
                 </Button>
+                {tags.length > 0 && (
+                  <div className="col-span-full flex flex-wrap gap-1.5 pt-2">
+                    {tags.slice(0, 8).map((value) => (
+                      <Button
+                        key={value}
+                        size="sm"
+                        className="max-w-full rounded-full"
+                        variant={tag === value ? "default" : "secondary"}
+                        aria-pressed={tag === value}
+                        onClick={() => setTag(tag === value ? "" : value)}
+                      >
+                        <span className="truncate">#{value}</span>
+                      </Button>
+                    ))}
+                  </div>
+                )}
                 {(editing || dirty) && (
                   <Button type="reset" variant="outline">
                     {editing ? "Cancel" : "Clear"}
@@ -265,7 +281,7 @@ export function RecentNotesCard({ notes, compact, groups }: NotesProps) {
             <CardDescription>Finish or clear your draft before changing another note.</CardDescription>
           )}
         </CardHeader>
-        <CardContent className="divide-y">
+        <CardContent className="grid gap-3 2xl:grid-cols-2">
           {!matches.length && (
             <p className="text-muted-foreground">
               {notes.length ? "No matching notes." : "Your notes will appear here."}
@@ -275,7 +291,7 @@ export function RecentNotesCard({ notes, compact, groups }: NotesProps) {
             <article
               key={note.id}
               id={`note-${note.id}`}
-              className="scroll-mt-24 space-y-2 py-4 wrap-anywhere first:pt-0 last:pb-0"
+              className="vault-lift flex min-w-0 scroll-mt-24 flex-col gap-3 rounded-xl border bg-background p-4 wrap-anywhere"
             >
               <h2 className="font-semibold text-base">{note.title}</h2>
               {note.content && <p className="max-h-80 overflow-auto whitespace-pre-wrap">{note.content}</p>}
@@ -291,7 +307,7 @@ export function RecentNotesCard({ notes, compact, groups }: NotesProps) {
                   </Badge>
                 ))}
               </div>
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="mt-auto flex flex-wrap items-center gap-2 border-t pt-2">
                 <time dateTime={note.updated_at} className="mr-auto text-muted-foreground text-xs">
                   Updated {note.updated_at.slice(0, 10)} UTC
                 </time>

@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 import { CustomerReviews } from "./_components/customer-reviews";
 import { Inventory } from "./_components/inventory";
@@ -74,21 +75,37 @@ export default function Page() {
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
         <KpiStrip />
-        <div className="xl:col-span-5">
-          <StoreTraffic />
-        </div>
-        <div className="xl:col-span-7">
-          <TrafficSources />
-        </div>
-        <div className="xl:col-span-4">
-          <TopProducts />
-        </div>
-        <div className="xl:col-span-4">
-          <Inventory />
-        </div>
-        <div className="xl:col-span-4">
-          <CustomerReviews />
-        </div>
+      </div>
+      <Tabs defaultValue="primary">
+        <TabsList>
+          <TabsTrigger value="primary">Traffic</TabsTrigger>
+          <TabsTrigger value="secondary">Merchandise</TabsTrigger>
+        </TabsList>
+        <TabsContent value="primary">
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
+            <div className="xl:col-span-5">
+              <StoreTraffic />
+            </div>
+            <div className="xl:col-span-7">
+              <TrafficSources />
+            </div>
+          </div>
+        </TabsContent>
+        <TabsContent value="secondary">
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
+            <div className="xl:col-span-4">
+              <TopProducts />
+            </div>
+            <div className="xl:col-span-4">
+              <Inventory />
+            </div>
+            <div className="xl:col-span-4">
+              <CustomerReviews />
+            </div>
+          </div>
+        </TabsContent>
+      </Tabs>
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
         <div className="xl:col-span-12">
           <RecentOrders />
         </div>

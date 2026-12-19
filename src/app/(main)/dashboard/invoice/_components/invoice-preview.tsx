@@ -44,7 +44,7 @@ export function InvoicePreview({ invoice }: { invoice: InvoiceFormValues }) {
 
         <div
           ref={previewBodyRef}
-          className="@container/preview relative min-h-[calc(100svh-15rem)] flex-1 rounded-b-xl bg-stone-200 p-4 dark:bg-stone-800"
+          className="@container/preview relative min-h-[calc(100svh-15rem)] flex-1 rounded-b-xl bg-muted bg-linear-to-br from-primary/10 to-transparent p-4"
         >
           {paperLayout === null ? (
             <div className="text-muted-foreground absolute inset-0 grid place-items-center text-sm">

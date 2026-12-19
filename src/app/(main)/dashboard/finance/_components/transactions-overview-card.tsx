@@ -2,6 +2,8 @@
 
 import { useEffect, useState, useTransition } from "react";
 
+import Link from "next/link";
+
 import { format } from "date-fns";
 
 import {
@@ -109,7 +111,10 @@ export function TransactionsOverviewCard({ entries }: { entries: Entry[] | null 
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-semibold text-2xl tracking-tight">Money</h1>
+        <div>
+          <p className="vault-kicker">Cash flow and budgets</p>
+          <h1 className="font-semibold text-3xl tracking-tight">Money</h1>
+        </div>
         <div className="flex flex-wrap items-center gap-2">
           <Input
             type="month"
@@ -131,6 +136,9 @@ export function TransactionsOverviewCard({ entries }: { entries: Entry[] | null 
               </NativeSelectOption>
             ))}
           </NativeSelect>
+          <Button asChild variant="outline">
+            <Link href="/dashboard/life-admin?filter=Subscription">Subscriptions</Link>
+          </Button>
           <Button asChild variant="outline">
             <a href="/dashboard/export" download>
               Export data
@@ -158,92 +166,161 @@ export function TransactionsOverviewCard({ entries }: { entries: Entry[] | null 
           {error}
         </p>
       )}
-      <Card>
-        <CardHeader>
-          <CardTitle>Monthly entries · {matches.length}</CardTitle>
-          <CardDescription>Budget limits track expenses with the same category and currency.</CardDescription>
-          <div className="flex flex-wrap gap-2 pt-2">
-            <Input
-              type="search"
-              aria-label="Search entries"
-              className="min-w-40 flex-1"
-              placeholder="Search category, description or date"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-            />
-            <NativeSelect aria-label="Entry type" value={filter} onChange={(event) => setFilter(event.target.value)}>
-              <NativeSelectOption value="">All entries</NativeSelectOption>
-              {kinds.map((kind) => (
-                <NativeSelectOption key={kind} value={kind}>
-                  {labels[kind]}
-                </NativeSelectOption>
-              ))}
-            </NativeSelect>
-          </div>
-        </CardHeader>
-        <CardContent className="divide-y">
-          {!matches.length && (
-            <p className="text-muted-foreground">
-              {rows.length ? "No matching entries." : `No ${currency} entries for this month.`}
-            </p>
-          )}
-          {matches.map((row) => {
-            const used = spent.get(row.category.toLowerCase()) ?? 0;
-            const left = row.amount_minor - used;
-            return (
-              <div key={row.id} className="space-y-2 py-3 first:pt-0 last:pb-0">
-                <div className="flex flex-wrap items-center gap-3">
-                  <div className="min-w-32 flex-1 wrap-anywhere">
-                    <p className="font-medium">{row.category}</p>
-                    <p className="text-muted-foreground text-xs">
-                      {labels[row.kind]} · {row.kind === "budget" ? month : row.entry_date}
-                    </p>
-                    {row.description && <p className="mt-1 text-muted-foreground">{row.description}</p>}
-                  </div>
-                  <span className="font-medium tabular-nums">{money(row.amount_minor, currency)}</span>
-                  <div className="flex gap-1">
-                    <Button size="sm" variant="outline" disabled={pending} onClick={() => open(row.kind, row)}>
-                      Edit
-                    </Button>
-                    <AlertDialog>
-                      <AlertDialogTrigger asChild>
-                        <Button size="sm" variant="ghost" disabled={pending}>
-                          Delete
+      <div className="vault-panel">
+        <Card>
+          <CardHeader>
+            <CardTitle>Monthly entries · {matches.length}</CardTitle>
+            <CardDescription>Budget limits track expenses with the same category and currency.</CardDescription>
+            <div className="flex flex-wrap gap-2 pt-2">
+              <Input
+                type="search"
+                aria-label="Search entries"
+                className="min-w-40 flex-1"
+                placeholder="Search category, description or date"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+              />
+              <NativeSelect aria-label="Entry type" value={filter} onChange={(event) => setFilter(event.target.value)}>
+                <NativeSelectOption value="">All entries</NativeSelectOption>
+                {kinds.map((kind) => (
+                  <NativeSelectOption key={kind} value={kind}>
+                    {labels[kind]}
+                  </NativeSelectOption>
+                ))}
+              </NativeSelect>
+            </div>
+          </CardHeader>
+          <CardContent className="divide-y">
+            {!matches.length && (
+              <p className="text-muted-foreground">
+                {rows.length ? "No matching entries." : `No ${currency} entries for this month.`}
+              </p>
+            )}
+            {matches.map((row) => {
+              const used = spent.get(row.category.toLowerCase()) ?? 0;
+              const left = row.amount_minor - used;
+              return (
+                <div key={row.id} className="space-y-2 py-3 first:pt-0 last:pb-0">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <div className="min-w-32 flex-1 wrap-anywhere">
+                      <p className="font-medium">{row.category}</p>
+                      <p className="text-muted-foreground text-xs">
+                        {labels[row.kind]} · {row.kind === "budget" ? month : row.entry_date}
+                      </p>
+                      {row.description && <p className="mt-1 text-muted-foreground">{row.description}</p>}
+                    </div>
+                    <span className="font-medium tabular-nums">{money(row.amount_minor, currency)}</span>
+                    {row.rideId ? (
+                      <Button asChild size="sm" variant="outline">
+                        <Link href={`/dashboard/my-ride?edit=${row.rideId}`}>Edit in My Ride</Link>
+                      </Button>
+                    ) : (
+                      <div className="flex gap-1">
+                        <Button size="sm" variant="outline" disabled={pending} onClick={() => open(row.kind, row)}>
+                          Edit
                         </Button>
-                      </AlertDialogTrigger>
-                      <AlertDialogContent>
-                        <AlertDialogHeader>
-                          <AlertDialogTitle>Delete {row.kind}?</AlertDialogTitle>
-                          <AlertDialogDescription className="wrap-anywhere">
-                            This permanently removes {row.category} · {money(row.amount_minor, currency)}.
-                          </AlertDialogDescription>
-                        </AlertDialogHeader>
-                        <AlertDialogFooter>
-                          <AlertDialogCancel>Cancel</AlertDialogCancel>
-                          <AlertDialogAction
-                            variant="destructive"
-                            onClick={() => save({ action: "delete", id: row.id, updated_at: row.updated_at })}
-                          >
-                            Delete
-                          </AlertDialogAction>
-                        </AlertDialogFooter>
-                      </AlertDialogContent>
-                    </AlertDialog>
+                        <AlertDialog>
+                          <AlertDialogTrigger asChild>
+                            <Button size="sm" variant="ghost" disabled={pending}>
+                              Delete
+                            </Button>
+                          </AlertDialogTrigger>
+                          <AlertDialogContent>
+                            <AlertDialogHeader>
+                              <AlertDialogTitle>Delete {row.kind}?</AlertDialogTitle>
+                              <AlertDialogDescription className="wrap-anywhere">
+                                This permanently removes {row.category} · {money(row.amount_minor, currency)}.
+                              </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                              <AlertDialogCancel>Cancel</AlertDialogCancel>
+                              <AlertDialogAction
+                                variant="destructive"
+                                onClick={() => save({ action: "delete", id: row.id, updated_at: row.updated_at })}
+                              >
+                                Delete
+                              </AlertDialogAction>
+                            </AlertDialogFooter>
+                          </AlertDialogContent>
+                        </AlertDialog>
+                      </div>
+                    )}
                   </div>
+                  {row.kind === "budget" && (
+                    <>
+                      <Progress aria-label={row.category} value={Math.min(100, (used / row.amount_minor) * 100)} />
+                      <p className={left < 0 ? "text-destructive" : "text-muted-foreground"}>
+                        {money(used, currency)} spent · {money(Math.abs(left), currency)} {left < 0 ? "over" : "left"}
+                      </p>
+                    </>
+                  )}
                 </div>
-                {row.kind === "budget" && (
-                  <>
-                    <Progress aria-label={row.category} value={Math.min(100, (used / row.amount_minor) * 100)} />
-                    <p className={left < 0 ? "text-destructive" : "text-muted-foreground"}>
-                      {money(used, currency)} spent · {money(Math.abs(left), currency)} {left < 0 ? "over" : "left"}
-                    </p>
-                  </>
-                )}
-              </div>
-            );
-          })}
-        </CardContent>
-      </Card>
+              );
+            })}
+          </CardContent>
+        </Card>
+        <aside className="flex flex-col gap-4">
+          <Card>
+            <CardHeader>
+              <CardTitle>Spending by category</CardTitle>
+              <CardDescription>Share of monthly expenses</CardDescription>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-4">
+              {!spent.size && (
+                <p className="text-sm text-muted-foreground">Log an expense to see where your money goes.</p>
+              )}
+              {Array.from(spent)
+                .sort((a, b) => b[1] - a[1])
+                .map(([category, amount]) => {
+                  const share = (100 * amount) / (totals[0]?.expense || 1);
+                  return (
+                    <Button
+                      variant="ghost"
+                      key={category}
+                      type="button"
+                      className="h-auto w-full items-stretch whitespace-normal flex flex-col gap-2 text-left text-sm hover:text-primary"
+                      onClick={() => {
+                        setFilter("expense");
+                        setSearch(category);
+                      }}
+                    >
+                      <span className="flex w-full justify-between gap-2">
+                        <span className="min-w-0 truncate capitalize">{category}</span>
+                        <span className="tabular-nums">{money(amount, currency)}</span>
+                      </span>
+                      <Progress aria-label={category} value={share} />
+                    </Button>
+                  );
+                })}
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle>Budget watch</CardTitle>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-3">
+              {!rows.some((row) => row.kind === "budget") && (
+                <Button variant="outline" disabled={pending} onClick={() => open("budget")}>
+                  Create a budget
+                </Button>
+              )}
+              {rows
+                .filter((row) => row.kind === "budget")
+                .map((row) => {
+                  const left = row.amount_minor - (spent.get(row.category.toLowerCase()) ?? 0);
+                  return (
+                    <div key={row.id} className="flex flex-wrap justify-between gap-2 text-sm">
+                      <span className="wrap-anywhere">{row.category}</span>
+                      <span className={left < 0 ? "text-destructive" : "text-primary"}>
+                        {money(Math.abs(left), currency)} {left < 0 ? "over" : "left"}
+                      </span>
+                    </div>
+                  );
+                })}
+            </CardContent>
+          </Card>
+        </aside>
+      </div>
       <Dialog
         open={!!editor}
         onOpenChange={(open) => {

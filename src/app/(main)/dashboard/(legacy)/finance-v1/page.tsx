@@ -12,8 +12,9 @@ import { SpendingBreakdown } from "./_components/spending-breakdown";
 export default function Page() {
   return (
     <div>
-      <Tabs className="gap-4" defaultValue="overview">
-        <TabsList>
+      <h1 className="mb-4 text-3xl font-semibold tracking-tight">Account overview</h1>
+      <Tabs className="gap-4 xl:grid xl:grid-cols-[10rem_minmax(0,1fr)] xl:items-start" defaultValue="overview">
+        <TabsList className="max-w-full overflow-x-auto xl:h-auto xl:w-full xl:flex-col xl:items-stretch xl:*:justify-start">
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger disabled value="activity">
             Activity

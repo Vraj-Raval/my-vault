@@ -6,7 +6,7 @@ Build a private, practical place to manage everyday life: money, work, personal 
 
 ## Progress as of 19 December 2026
 
-**Phase 1 is implemented and tested in isolation.** The hosted Supabase migrations are applied. Live-account verification remains open.
+**Phase 1 is complete. Phase 2 is implemented and tested in isolation.** Phase 3 is implemented. Supabase migrations through Phase 3 are applied. Live-account verification remains open.
 
 | Area | Current state |
 | --- | --- |
@@ -115,11 +115,40 @@ The initial Supabase migration is applied. Registration, login, and logout have 
 - Notes can link to one task, project and calendar event each. Linked names are searchable. Deleting a linked record keeps the note.
 - The isolated Chrome and PostgreSQL verification results and limitations are in [Phase 1 verification](docs/phase-1-verification.md).
 
+## Phase 2 implementation status
+
+Goals & Wishlist uses `/dashboard/goals`. Items support an optional task link, a target date, a cost estimate and manually tracked savings. Enter one milestone per line and prefix completed steps with `[x]`. Active dates appear in Calendar. Today includes overdue targets and those due through the next seven days. Version 6 backups include goals and their milestones.
+
+Career uses `/dashboard/career`. Applications are grouped by stage and link to one existing interview event and one follow-up task. Resume references accept version names or HTTPS links. Version 7 backups add applications.
+
+My Ride uses `/dashboard/my-ride` with one profile per account. The highest recorded odometer reading drives kilometre reminders. Dates appear in Calendar and Today. Fuel, service and other bike costs flow directly into Money. Receipts and documents use references or HTTPS links. Version 8 backups store each bike record once.
+
+Life Admin uses `/dashboard/life-admin` for subscriptions and document renewals. Money links directly to the subscription list. Active schedules appear on Calendar and in Today when overdue or due within seven days. Confirm a payment to record one expense and advance the schedule. Past expenses remain in Money when a schedule is deleted. Document references accept names or HTTPS links. Version 9 backups include renewal schedules.
+
+## Phase 3 implementation status
+
+- Habits & Routines at `/dashboard/habits` supports one to seven check-ins per week, one per day. Select a day to toggle its check-in. Today also supports check-in and undo. Historical weeks use current targets.
+- Learning at `/dashboard/learning` tracks books, courses and skills. Set progress manually, capture a next step and optionally link an existing note.
+- Weekly Review at `/dashboard/weekly-review` groups completed tasks, still-open overdue tasks, spending by currency, habit progress and next week's calendar. Saved reflections and priorities are per week. Summaries reflect current records and can change after edits.
+- Habit dates and reviews use Monday through Sunday in India time. Version 10 exports include habits, check-ins, learning items and weekly reviews. Restore accepts versions 1 through 10.
+
+## UI redesign progress — 19 December 2026
+
+- Reorganized sidebar navigation around personal workflows and grouped template examples into expandable sections. Updated search, quick actions, authentication and error screens.
+- Updated Today with linked metrics, cash flow, an agenda and habit check-ins. Tasks now puts the list first on mobile. Notes includes tag shortcuts and linked-record counts.
+- Added a stage board to Career, spending and budget summaries to Money, milestone tracking to Goals and a weekly activity view to Habits. Updated Calendar, My Ride, Life Admin, Learning, Weekly Review and backup layouts.
+- Adapted the template dashboards, admin tables, Mail and Chat. Reused existing components and theme presets without adding dependencies or changing the database schema.
+- Reviewed selected desktop and dark-mode mobile screens using simulated records. Fixed the Career grid and Today’s overdue badge contrast during review. See the [screenshot gallery](docs/screenshots/redesign/README.md).
+
 ## Next steps
+
+- [ ] Run build and lint when requested. Check remaining screens, theme presets and keyboard navigation on desktop and mobile.
+
+- [ ] Verify Phase 3 on desktop and mobile, including version 10 restore and replay.
 
 - [ ] Verify signed-in workflows and a backup round trip with a dedicated hosted test account on desktop and mobile.
 - [ ] Review the three lint warnings and handle repository-wide formatting separately.
-- [ ] Begin Phase 2 with Goals & Wishlist, followed by Career, My Ride, subscriptions and document renewals.
+- [x] Verify Phase 2 workflows and version 9 backups in isolation. See the [verification report](docs/phase-2-verification.md).
 
 ## Open decisions
 

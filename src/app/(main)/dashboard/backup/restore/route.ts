@@ -6,14 +6,22 @@ import { createClient } from "@/lib/supabase/server";
 import { getCurrentUserId } from "@/server/auth";
 
 import { eventFields } from "../../calendar/_components/events-data";
+import { applicationFields } from "../../career/_components/records";
 import { currencies, kinds } from "../../finance/_components/money";
+import { goalFields } from "../../goals/_components/records";
+import { checkFields, habitFields } from "../../habits/_components/records";
+import { learningFields } from "../../learning/_components/records";
+import { renewalFields } from "../../life-admin/_components/records";
+import { rideFields } from "../../my-ride/_components/records";
 import { fields } from "../../tasks/_components/records";
+import { reviewFields } from "../../weekly-review/_components/records";
+import { tables } from "../sections";
 
 const timestamp = z.iso.datetime({ offset: true });
 const base = z.object({ id: z.uuid(), user_id: z.uuid(), created_at: timestamp, updated_at: timestamp });
 const link = z.uuid().nullable();
 const schema = z.object({
-  version: z.int().min(1).max(5),
+  version: z.int().min(1).max(10),
   exportedAt: timestamp,
   projects: base
     .extend({ name: z.string().trim().min(1).max(100) })
@@ -40,6 +48,14 @@ const schema = z.object({
       project_id: link.default(null),
     })
     .array(),
+  habits: base.extend(habitFields.shape).array().optional(),
+  habit_checks: base.extend(checkFields.shape).array().optional(),
+  learning_items: base.extend(learningFields.shape).array().optional(),
+  weekly_reviews: base.extend(reviewFields.shape).array().optional(),
+  renewals: base.extend(renewalFields.shape).array().optional(),
+  ride_entries: base.extend(rideFields.shape).array().optional(),
+  applications: base.extend(applicationFields.shape).array().optional(),
+  goals: base.extend(goalFields.shape).array().optional(),
   money_entries: base
     .extend({
       kind: z.enum(kinds),
@@ -70,17 +86,36 @@ export async function POST(request: Request) {
     return fail("This file is not valid JSON.");
   }
   const parsed = schema.safeParse(input);
-  if (!parsed.success) return fail("Choose an intact My Vault JSON export, versions 1–5.");
+  if (!parsed.success) return fail("Choose an intact My Vault JSON export, versions 1-10.");
   const data = parsed.data;
   if (
     (data.version >= 2 && !data.projects) ||
     (data.version >= 3 && !data.events) ||
-    (data.version >= 4 && !data.money_entries)
+    (data.version >= 4 && !data.money_entries) ||
+    (data.version >= 6 && !data.goals) ||
+    (data.version >= 7 && !data.applications) ||
+    (data.version >= 8 && !data.ride_entries) ||
+    (data.version >= 9 && !data.renewals) ||
+    (data.version >= 10 && (!data.habits || !data.habit_checks || !data.learning_items || !data.weekly_reviews))
   )
     return fail("The backup is missing a section.");
-  const archive = { projects: [], events: [], money_entries: [], ...data, version: 5 };
+  const archive = {
+    projects: [],
+    events: [],
+    money_entries: [],
+    goals: [],
+    applications: [],
+    ride_entries: [],
+    renewals: [],
+    habits: [],
+    habit_checks: [],
+    learning_items: [],
+    weekly_reviews: [],
+    ...data,
+    version: 10,
+  };
   const counts: Record<string, number> = {};
-  for (const table of ["projects", "tasks", "events", "notes", "money_entries"] as const) {
+  for (const table of tables) {
     const rows = archive[table];
     if (rows.some((row) => row.user_id !== userId)) return fail("This backup belongs to another account.", 403);
     if (new Set(rows.map((row) => row.id)).size !== rows.length) return fail("Duplicate record IDs in backup.");
@@ -90,8 +125,12 @@ export async function POST(request: Request) {
     return Response.json({ counts, exportedAt: data.exportedAt });
   }
   const db = await createClient();
-  const { data: added, error } = await db.rpc("restore_vault", { archive });
-  if (error) return fail("Restore failed. Check for missing links, duplicate project names or budget conflicts.", 409);
+  const { data: added, error } = await db.rpc("restore_vault_v10", { archive });
+  if (error)
+    return fail(
+      "Restore failed. Check for missing links, duplicate dates, bike profiles, project names or budgets.",
+      409,
+    );
   revalidatePath("/dashboard", "layout");
   return Response.json({ added });
 }

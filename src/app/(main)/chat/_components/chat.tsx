@@ -30,7 +30,7 @@ export function Chat({ conversations }: ChatProps) {
   return (
     <>
       <div
-        className="grid h-[calc(100svh-var(--header-height))] min-h-0 min-w-0 flex-1 grid-cols-1 overflow-hidden shadow-sm transition-[grid-template-columns] duration-300 ease-out *:min-h-0 *:min-w-0 md:grid-cols-[22.5rem_minmax(0,1fr)] md:*:first:border-r lg:grid-cols-[22.5rem_minmax(0,1fr)_var(--profile-width)]"
+        className="grid h-[calc(100svh-var(--header-height))] min-h-0 min-w-0 flex-1 grid-cols-1 overflow-hidden shadow-sm transition-[grid-template-columns] duration-300 ease-out *:min-h-0 *:min-w-0 md:grid-cols-[minmax(17rem,29%)_minmax(0,1fr)] md:*:first:border-r lg:grid-cols-[minmax(17rem,25%)_minmax(0,1fr)_var(--profile-width)]"
         style={
           {
             "--profile-width": showContact ? "20rem" : "0rem",
@@ -40,7 +40,7 @@ export function Chat({ conversations }: ChatProps) {
         <ChatConversationList
           conversations={conversations}
           className={cn(
-            "transition-transform duration-300 ease-out will-change-transform max-md:col-start-1 max-md:row-start-1",
+            "bg-card transition-transform duration-300 ease-out will-change-transform max-md:col-start-1 max-md:row-start-1",
             showThread && "max-md:pointer-events-none max-md:-translate-x-full",
           )}
           onSelectConversation={() => setShowThread(true)}
@@ -59,7 +59,7 @@ export function Chat({ conversations }: ChatProps) {
         <div
           aria-hidden={!showContact}
           className={cn(
-            "hidden overflow-hidden border-l transition-colors duration-300 lg:block",
+            "hidden overflow-hidden bg-card border-l transition-colors duration-300 lg:block",
             !showContact && "pointer-events-none border-l-transparent",
           )}
         >

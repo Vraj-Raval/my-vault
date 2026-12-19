@@ -303,3 +303,238 @@ html:has([data-landing-page]) {
     -webkit-print-color-adjust: exact;
   }
 }
+
+/* The default palette keeps the template's preset switcher in control. */
+:root[data-theme-preset="default"] {
+  --background: var(--color-slate-50);
+  --foreground: var(--color-slate-950);
+  --card-foreground: var(--foreground);
+  --primary: var(--color-teal-800);
+  --primary-foreground: var(--color-white);
+  --accent: var(--color-teal-50);
+  --accent-foreground: var(--color-teal-900);
+  --muted: var(--color-slate-100);
+  --muted-foreground: var(--color-slate-600);
+  --border: var(--color-slate-200);
+  --input: var(--border);
+  --ring: var(--color-teal-500);
+  --sidebar: var(--color-white);
+  --sidebar-foreground: var(--color-slate-700);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--primary);
+  --sidebar-border: var(--border);
+  --chart-1: var(--color-teal-600);
+  --chart-2: var(--color-indigo-500);
+  --chart-3: var(--color-amber-500);
+  --chart-4: var(--color-sky-500);
+  --chart-5: var(--color-rose-500);
+  --radius: 0.8rem;
+}
+
+:root.dark[data-theme-preset="default"] {
+  --background: var(--color-slate-950);
+  --foreground: var(--color-slate-50);
+  --card: var(--color-slate-900);
+  --popover: var(--card);
+  --primary: var(--color-teal-300);
+  --primary-foreground: var(--color-teal-950);
+  --accent: var(--color-teal-950);
+  --accent-foreground: var(--color-teal-200);
+  --muted: var(--color-slate-800);
+  --muted-foreground: var(--color-slate-400);
+  --border: var(--color-slate-800);
+  --input: var(--color-slate-700);
+  --sidebar: var(--card);
+  --sidebar-foreground: var(--color-slate-200);
+  --chart-1: var(--color-teal-400);
+}
+
+@layer components {
+  .vault-workspace > header {
+    background: color-mix(in srgb, var(--card) 88%, transparent);
+  }
+
+  .vault-canvas:not(:has([data-content-padding="false"])),
+  .vault-auth {
+    background-image: radial-gradient(
+      ellipse at 92% 0%,
+      color-mix(in srgb, var(--primary) 8%, transparent),
+      transparent 59%
+    );
+    background-repeat: no-repeat;
+    background-size: 100% 32rem;
+  }
+
+  .vault-canvas :where(h1) {
+    letter-spacing: -0.04em;
+    font-weight: 650;
+    text-wrap: balance;
+  }
+
+  .vault-canvas :where([data-slot="card"]) {
+    min-width: 0;
+    box-shadow:
+      0 1px 2px color-mix(in srgb, var(--foreground) 5%, transparent),
+      0 5px 18px color-mix(in srgb, var(--foreground) 3%, transparent);
+    outline: 1px solid color-mix(in srgb, var(--border) 90%, transparent);
+  }
+
+  .vault-canvas :where([data-slot="card-title"]) {
+    letter-spacing: -0.02em;
+  }
+
+  .vault-canvas :where([data-slot="empty"]) {
+    background: linear-gradient(to bottom, var(--card), color-mix(in srgb, var(--muted) 65%, var(--card)));
+    border: 1px dashed var(--border);
+    min-height: 11rem;
+  }
+
+  .vault-kicker,
+  [data-sidebar="group-label"] {
+    font-size: 0.66rem;
+    line-height: 1.5;
+    font-weight: 650;
+    text-transform: uppercase;
+    letter-spacing: 0.13em;
+    color: var(--muted-foreground);
+  }
+}
+.vault-feature,
+.vault-auth-panel {
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+  background-image:
+    repeating-radial-gradient(
+      circle at 100% 120%,
+      transparent 0 1.4rem,
+      color-mix(in srgb, currentColor 10%, transparent) 1.43rem 1.47rem,
+      transparent 1.5rem 1.9rem
+    ),
+    linear-gradient(120deg, transparent 30%, color-mix(in srgb, var(--chart-4) 22%, transparent));
+  background-size:
+    65% 100%,
+    100% 100%;
+  background-position: right;
+  background-repeat: no-repeat;
+}
+
+.vault-feature [data-slot="card-description"],
+.vault-feature [data-slot="card-footer"] {
+  color: inherit;
+}
+
+.vault-feature [data-slot="card-footer"] {
+  background: transparent;
+  border-color: currentColor;
+}
+.vault-feature [data-slot="button"] {
+  background: var(--card);
+  color: var(--card-foreground);
+}
+.vault-feature [data-slot="button"]:hover {
+  background: var(--muted);
+}
+.vault-feature [data-slot="progress"] {
+  background: color-mix(in srgb, currentColor 23%, transparent);
+}
+.vault-feature [data-slot="progress-indicator"] {
+  background: currentColor;
+}
+
+@layer components {
+  .vault-workspace :where(input, textarea, select):focus-visible {
+    scroll-margin: 6rem;
+  }
+  .vault-canvas :target {
+    scroll-margin-top: 5rem;
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  .vault-canvas .vault-editor {
+    max-width: 56rem;
+    width: 100%;
+    margin-inline: auto;
+  }
+  .vault-canvas .vault-editor [data-slot="card-header"] {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 1.25rem;
+  }
+  .vault-canvas .vault-editor [data-slot="card-content"] {
+    padding-block: 0.5rem;
+  }
+  .vault-canvas .vault-editor :where(input, textarea, [data-slot="native-select"]) {
+    background: var(--background);
+  }
+  .vault-canvas .vault-editor textarea {
+    min-height: 6rem;
+  }
+  .vault-toolbar {
+    background: var(--card);
+    border-radius: var(--radius-xl);
+    border: 1px solid var(--border);
+    padding: 0.75rem;
+  }
+  .vault-frame {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    background: var(--card);
+    padding: clamp(1rem, 2vw, 1.5rem);
+  }
+  .vault-panel {
+    display: grid;
+    align-items: start;
+    gap: 1.25rem;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  @media (min-width: 80rem) {
+    .vault-panel {
+      grid-template-columns: minmax(0, 1fr) minmax(17rem, 30%);
+    }
+    .vault-panel > aside {
+      position: sticky;
+      top: 5rem;
+    }
+  }
+}
+
+[data-sidebar="menu-button"][data-active="true"] {
+  background-color: var(--sidebar-accent);
+  color: var(--sidebar-accent-foreground);
+  box-shadow: inset 3px 0 var(--primary);
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes vault-enter {
+    from {
+      opacity: 0;
+      translate: 0 5px;
+    }
+    to {
+      opacity: 1;
+      translate: none;
+    }
+  }
+  .vault-canvas > :first-child,
+  .vault-auth > :first-child {
+    animation: vault-enter 240ms ease-out;
+  }
+  .vault-workspace [data-slot="button"],
+  .vault-lift,
+  [data-sidebar="menu-button"] {
+    transition:
+      background-color 160ms,
+      color 160ms,
+      box-shadow 160ms,
+      translate 160ms;
+  }
+  .vault-workspace [data-slot="button"]:active:not(:disabled) {
+    translate: 0 1px;
+  }
+  @media (hover: hover) {
+    .vault-lift:hover {
+      translate: 0 -2px;
+      box-shadow: var(--shadow-md);
+    }
+  }
+}

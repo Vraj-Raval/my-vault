@@ -9,6 +9,20 @@
 
 The first migration creates private `tasks` and `notes` tables. Other areas in `plan.md` will get migrations when their workflows are built. Each table uses Row Level Security so a signed-in account can access only its own rows. The `private-files` bucket permits access only to files in a path beginning with the account's user ID.
 
+## Phase 2 deployment
+
+Migration `20261219000000_goals.sql` is applied to My Vault production. The migration adds an account-scoped goals table and extends the restore function. The previous app can still submit version 5 restores. The updated app accepts export versions 1 through 6.
+
+Deleting a task clears its goal links. Savings amounts are tracked separately from transactions. Active target dates are read directly from goals, so editing a target does not create duplicate events.
+
+Career migration `20261219010000_career.sql` is applied to My Vault production. It adds the private applications table and a version 7 restore function that restores linked tasks and events before applications. Deleting a linked record clears its reference on the application.
+
+My Ride migration `20261219020000_my_ride.sql` is applied to My Vault production. It adds account-scoped bike records and version 8 restore support. The app reads bike costs directly for Money. A second bike profile with a different ID conflicts on restore. Resolve that conflict before retrying the import.
+
+Life Admin migration `20261219030000_renewals.sql` is applied to My Vault production. It creates private renewal schedules, the transactional `complete_renewal` function and version 9 restore support. Confirmation records expenses only for schedules with a cost. A stale schedule version prevents duplicate submissions. No background job or external payment service is involved.
+
+Migration `20261219040000_phase_three.sql` is applied to My Vault production. It adds private habits, daily check-ins, learning items and weekly reviews. Removing a habit deletes its check-ins. Removing a note clears the link on a learning item. The version 10 restore function restores the older sections first in the same transaction. Conflicting check-ins or reviews for the same date with different IDs cause a rollback.
+
 ## Current status
 
 - Migration 20261218040000_note_links_and_restore.sql is applied. Account-scoped foreign keys link notes to projects, tasks and events. The restore_vault function runs as the signed-in user with row security and restores missing IDs in one transaction.

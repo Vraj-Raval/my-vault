@@ -1,94 +1,112 @@
-import { DollarSign, TrendingDown, TrendingUp, UserPlus, Users, Waves } from "lucide-react";
+import Link from "next/link";
+
+import { cn } from "cn";
+import { ArrowUpRight, CalendarDays, CircleCheck, ListChecks, type LucideIcon, Timer } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
-export function MetricCards() {
+type Metrics = {
+  tasks: number | null;
+  overdue: number;
+  completed: number;
+  events: number | null;
+  nextEvent?: string;
+  routines?: { checked: number; total: number };
+  reminders: number | null;
+  due: number;
+};
+
+export function MetricCards({ tasks, overdue, completed, events, nextEvent, routines, reminders, due }: Metrics) {
+  const cards: {
+    label: string;
+    value?: number | string | null;
+    detail: string;
+    href: string;
+    icon: LucideIcon;
+    tone: string;
+    alert?: string;
+  }[] = [
+    {
+      label: "Open tasks",
+      value: tasks,
+      detail: completed + " completed today",
+      alert: overdue ? overdue + " overdue" : undefined,
+      href: "/dashboard/tasks",
+      icon: CircleCheck,
+      tone: "bg-sky-500/10 text-sky-600",
+    },
+    {
+      label: "Events",
+      value: events,
+      detail: nextEvent ? "Next " + nextEvent : "Today and next 7 days",
+      href: "/dashboard/calendar",
+      icon: CalendarDays,
+      tone: "bg-violet-500/10 text-violet-500",
+    },
+    {
+      label: "Daily habits",
+      value: routines ? routines.checked + " / " + routines.total : null,
+      detail: routines?.total && routines.checked === routines.total ? "All checked in" : "Checked in today",
+      href: "/dashboard/habits",
+      icon: ListChecks,
+      tone: "bg-emerald-500/10 text-emerald-600",
+    },
+    {
+      label: "Reminders",
+      value: reminders,
+      detail: "Due by next week",
+      alert: due ? due + " due" : undefined,
+      href: "#agenda",
+      icon: Timer,
+      tone: "bg-amber-500/10 text-amber-600",
+    },
+  ];
+
   return (
-    <div className="*:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card dark:*:data-[slot=card]:bg-card grid grid-cols-1 gap-4 *:data-[slot=card]:bg-linear-to-t *:data-[slot=card]:shadow-xs xl:grid-cols-4">
-      <Card>
-        <CardHeader>
-          <CardTitle>
-            <div className="bg-muted text-muted-foreground flex size-7 items-center justify-center rounded-lg border">
-              <DollarSign className="size-4" />
-            </div>
-          </CardTitle>
-          <CardDescription>Total Revenue</CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="text-3xl leading-none font-medium tracking-tight tabular-nums">$1,250.00</div>
-            <Badge>
-              <TrendingUp className="size-3" />
-              +12.5%
-            </Badge>
-          </div>
-          <p className="text-muted-foreground text-sm">Visitors for the last 6 months</p>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>
-            <div className="bg-muted text-muted-foreground flex size-7 items-center justify-center rounded-lg border">
-              <UserPlus className="size-4" />
-            </div>
-          </CardTitle>
-          <CardDescription>New Customers</CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="text-3xl leading-none font-medium tracking-tight tabular-nums">1,234</div>
-            <Badge variant="destructive">
-              <TrendingDown className="size-3" />
-              -20%
-            </Badge>
-          </div>
-          <p className="text-muted-foreground text-sm">Acquisition needs attention</p>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>
-            <div className="bg-muted text-muted-foreground flex size-7 items-center justify-center rounded-lg border">
-              <Users className="size-4" />
-            </div>
-          </CardTitle>
-          <CardDescription>Active Accounts</CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="text-3xl leading-none font-medium tracking-tight tabular-nums">45,678</div>
-            <Badge>
-              <TrendingUp className="size-3" />
-              +12.5%
-            </Badge>
-          </div>
-          <p className="text-muted-foreground text-sm">Engagement exceeds targets</p>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>
-            <div className="bg-muted text-muted-foreground flex size-7 items-center justify-center rounded-lg border">
-              <Waves className="size-4" />
-            </div>
-          </CardTitle>
-          <CardDescription>Growth Rate</CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="text-3xl leading-none font-medium tracking-tight tabular-nums">4.5%</div>
-            <Badge>
-              <TrendingUp className="size-3" />
-              +4.5%
-            </Badge>
-          </div>
-          <p className="text-muted-foreground text-sm">Meets growth projections</p>
-        </CardContent>
-      </Card>
+    <div className="grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4">
+      {cards.map(({ label, value, detail, href, icon: Icon, tone, alert }) => (
+        <Link
+          key={label}
+          href={href}
+          className="vault-lift group min-w-0 rounded-xl focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <Card
+            className={cn(
+              "h-full gap-3 transition-shadow group-hover:ring-primary/40",
+              href === "/dashboard/tasks" && "vault-feature",
+            )}
+          >
+            <CardHeader>
+              <CardTitle className="flex flex-wrap items-center gap-2">
+                <span
+                  className={cn(
+                    "flex size-7 items-center justify-center rounded-lg",
+                    href === "/dashboard/tasks" ? "bg-card/15" : tone,
+                  )}
+                >
+                  <Icon className="size-4" aria-hidden />
+                </span>
+                <span className="text-sm">{label}</span>
+              </CardTitle>
+              <CardAction className="hidden sm:block">
+                <ArrowUpRight className="size-4 opacity-75" aria-hidden />
+              </CardAction>
+            </CardHeader>
+            <CardContent className="mt-auto flex flex-col gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-semibold text-3xl leading-none tracking-tight tabular-nums">
+                  {value ?? "\u2014"}
+                </span>
+                {alert && value != null && (
+                  <Badge variant={href === "/dashboard/tasks" ? "secondary" : "destructive"}>{alert}</Badge>
+                )}
+              </div>
+              <p className="text-xs opacity-80">{value == null ? "Unavailable" : detail}</p>
+            </CardContent>
+          </Card>
+        </Link>
+      ))}
     </div>
   );
 }
